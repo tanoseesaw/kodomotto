@@ -73,20 +73,21 @@
 .category .fork{animation-delay:.16s}
 @keyframes cutlery-lift{0%,72%,90%,100%{transform:translateY(0)}80%{transform:translateY(-6px)}}
 
-/* Full-card toggle: a raised button at rest, flat and saturated when selected.
-   Reserve room for the checkmark; do not cover or recolor the illustration. */
-[data-category="みる"]{--category-selected:#ffe36a}
-[data-category="つくる"]{--category-selected:#b4c5ff}
-[data-category="あそぶ"]{--category-selected:#b5eb88}
-[data-category="あじわう"]{--category-selected:#ffb0c9}
-.category{position:relative;border-color:var(--category-edge);box-shadow:0 5px 0 var(--category-edge);transform:translateY(0);transition:background var(--ui-duration) var(--ease),border-color var(--ui-duration) var(--ease),box-shadow var(--press-duration) var(--ease),transform var(--press-duration) var(--ease)}
+/* Raised, rounded selection buttons. White at rest, colored when selected.
+   The solid lower edge disappears only during the physical press. */
+[data-category="みる"]{--category-selected:#fff0a3;--selected-edge:#d9ae00}
+[data-category="つくる"]{--category-selected:#dce6ff;--selected-edge:#7893f2}
+[data-category="あそぶ"]{--category-selected:#dff5ca;--selected-edge:#77b83a}
+[data-category="あじわう"]{--category-selected:#ffdce8;--selected-edge:#eb78a1}
+.category{position:relative;--card-bg:white;background:white;border:2px solid #dedede;border-radius:18px;box-shadow:0 5px 0 #dedede;transform:translateY(0);transition:background var(--ui-duration) var(--ease),border-color var(--ui-duration) var(--ease),box-shadow var(--press-duration) var(--ease),transform var(--press-duration) var(--ease)}
 .category strong,.category[aria-pressed=true] strong{background:transparent;color:var(--ink);border-radius:0}
-.category[aria-pressed=true]{--card-bg:var(--category-selected);background:var(--card-bg);border-color:var(--category-edge);box-shadow:none;transform:translateY(0)}
-.category:active,.category[aria-pressed=true]:active{transform:translateY(5px);box-shadow:none;background:var(--category-selected)}
-.category::after{content:"";position:absolute;top:8px;right:8px;width:19px;height:19px;border-radius:50%;background:var(--ink);opacity:0;pointer-events:none}
+.category small{color:#555}
+.category[aria-pressed=true]{--card-bg:var(--category-selected);background:var(--card-bg);border-color:var(--selected-edge);box-shadow:0 5px 0 var(--selected-edge);transform:translateY(0)}
+.category:active,.category[aria-pressed=true]:active{transform:translateY(5px);box-shadow:none;background:var(--category-selected);border-color:var(--selected-edge)}
+.category::after{content:"";position:absolute;top:8px;right:8px;width:19px;height:19px;border-radius:50%;background:var(--category-edge);opacity:0;pointer-events:none}
 .category::before{content:"";position:absolute;z-index:1;top:12px;right:14px;width:5px;height:9px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg);opacity:0;pointer-events:none}
 .category[aria-pressed=true]::after,.category[aria-pressed=true]::before{opacity:1}
-@media(hover:hover) and (pointer:fine){.category:hover{border-color:var(--category-edge)}}
+@media(hover:hover) and (pointer:fine){.category:not([aria-pressed=true]):hover{border-color:#bcbcbc;box-shadow:0 5px 0 #bcbcbc}.category:active,.category[aria-pressed=true]:active{box-shadow:none;border-color:var(--selected-edge)}}
 @media(prefers-reduced-motion:reduce){.category[aria-pressed=true],.category:active,.category[aria-pressed=true]:active{transform:none}}
 
 /* A single emphatic gesture on activation; idle motion resumes afterwards. */
