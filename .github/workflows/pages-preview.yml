@@ -38,7 +38,7 @@ jobs:
             jq -cs --arg repo "$GITHUB_REPOSITORY" '[.[][] | select(.head.repo.full_name == $repo) | {number,sha:.head.sha}]' > "$RUNNER_TEMP/prs.json"
           export PRS="$RUNNER_TEMP/prs.json"
           python3 - <<'PY'
-          import json, os, pathlib, re, subprocess
+          import json, os, pathlib, re, shutil, subprocess
           site = pathlib.Path(os.environ["SITE"])
           prs = json.loads(pathlib.Path(os.environ["PRS"]).read_text())
           def git(*args):
@@ -66,8 +66,14 @@ jobs:
               number, sha = pr["number"], pr["sha"]
               if type(number) is not int or number < 1 or not re.fullmatch(r"[a-f0-9]{40}", sha):
                   raise ValueError("Invalid PR metadata")
-              subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", sha], check=True)
-              stage(sha, site / "previews" / ("pr-" + str(number)))
+              dest = site / "previews" / ("pr-" + str(number))
+              try:
+                  subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", sha], check=True)
+                  stage(sha, dest)
+              except (subprocess.CalledProcessError, ValueError, OSError):
+                  shutil.rmtree(dest, ignore_errors=True)
+                  print("::warning::Skipping invalid or unavailable preview for PR " + str(number))
+                  continue
               previews.append(pr)
           (site / ".nojekyll").touch()
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
