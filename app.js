@@ -109,6 +109,34 @@ function playHaptic(kind="select", device=typeof navigator==="undefined"?null:na
 if(typeof module!=="undefined") module.exports={searchSpots,childPrice,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate};
 if(typeof document!=="undefined"){
  const $=id=>document.getElementById(id);
+ // A decorative mascot sleeps after 30 seconds without interaction.
+ const heroMascot=document.querySelector(".hero-mascot");
+ if(heroMascot){
+  const idleMs=30000;
+  let lastActivity=Date.now(),idleTimer;
+  function checkMascotIdle(){
+   const remaining=idleMs-(Date.now()-lastActivity);
+   if(remaining>0){idleTimer=setTimeout(checkMascotIdle,remaining);return;}
+   idleTimer=undefined;
+   heroMascot.classList.add("is-sleeping");
+  }
+  function wakeMascot(){
+   if(document.hidden)return;
+   lastActivity=Date.now();
+   heroMascot.classList.remove("is-sleeping");
+   if(idleTimer===undefined)idleTimer=setTimeout(checkMascotIdle,idleMs);
+  }
+  ["pointerdown","pointermove","keydown","input","click","scroll"].forEach(event=>{
+   document.addEventListener(event,wakeMascot,{passive:true,capture:true});
+  });
+  document.addEventListener("visibilitychange",()=>{
+   if(!document.hidden&&Date.now()-lastActivity>=idleMs){
+    clearTimeout(idleTimer);idleTimer=undefined;checkMascotIdle();
+   }
+  });
+  idleTimer=setTimeout(checkMascotIdle,idleMs);
+ }
+
  const hapticPreference="kodomotto:haptics";
  let hapticEnabled=true;
  try{hapticEnabled=localStorage.getItem(hapticPreference)!=="off";}catch{}
