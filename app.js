@@ -96,7 +96,7 @@ function officialLink(value){
 }
 function facilityStatus(value){
  if(value===true||value==="yes")return {state:"available",label:"利用可"};
- if(value===false||value==="no")return {state:"unavailable",label:"非対応"};
+ if(value===false||value==="no")return {state:"unavailable",label:"─"};
  return {state:"unknown",label:"未確認"};
 }
 function approvedImage(image){
@@ -311,7 +311,7 @@ if(typeof document!=="undefined"){
   ]){
    const status=facilityStatus(value),tile=document.createElement("div");tile.className="facility-tile";tile.dataset.state=status.state;
    const glyph=document.createElement("span");glyph.className="facility-icon";glyph.setAttribute("aria-hidden","true");glyph.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" focusable="false">'+icons[icon]+'</svg>';
-   tile.append(glyph,detailText("span",label,"facility-label"),detailText("span",status.label,"facility-status"));grid.append(tile);
+   const statusText=detailText("span",status.label,"facility-status");if(status.state==="unavailable")statusText.setAttribute("aria-label","非対応");tile.append(glyph,detailText("span",label,"facility-label"),statusText);grid.append(tile);
   }
   section.append(grid,detailText("p","屋内・屋外："+(s.indoor===true?"屋内":s.indoor===false?"屋外":"未確認"),"detail-disclaimer"));
   return section;
