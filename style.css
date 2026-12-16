@@ -327,3 +327,31 @@ body.detail-open{overflow:hidden}
 .facility-status{font-size:12px;line-height:1.4;margin-top:auto}
 .facility-tile[data-state="available"]{background:#dff5ca;border-color:#dff5ca;color:#276b12}
 .facility-tile[data-state="available"] .facility-status{font-weight:800}
+
+/* Guided discovery replaces the primary keyword box. */
+.hero-region{display:flex;justify-content:flex-start;margin-bottom:10px}
+.hero-region .location{font-size:16px;gap:6px}
+.hero-region .location-select-wrap{position:relative;display:inline-flex;align-items:center;gap:5px;min-height:44px;border-radius:6px;padding:0 4px}
+.hero-region .location-select-wrap select{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;cursor:pointer;font-size:16px}
+.hero-region .location-chevron{position:static;width:12px;height:12px}
+.hero-region .location-select-wrap:focus-within{outline:2px solid var(--ink)}
+.hero-body{display:flex;flex-direction:column-reverse;align-items:stretch;gap:16px;margin:0}
+.hero-faces{justify-content:center}
+.bubble:before{top:auto;bottom:-11px;left:calc(50% - 10px);border:0;border-bottom:2px solid;border-right:2px solid}
+.guide-top,.guide-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:22px}
+#guide-step{font-size:11px;font-weight:800;color:#666}
+.guide-link{border:0;background:transparent;color:#555;font-size:12px;font-weight:700;padding:7px 0;min-height:40px}
+#guide-skip{margin-left:auto}
+#guide-question{font-size:clamp(23px,6vw,32px);line-height:1.3;margin:4px 0 14px;font-weight:900;outline:none}
+.guide-options{display:grid;gap:9px}
+.guide-options.guide-first{grid-template-columns:repeat(2,minmax(0,1fr))}
+.guide-choice{width:100%;min-width:0;min-height:46px;background:white;border:2px solid #dedede;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:800;text-align:left;box-shadow:0 3px 0 #dedede;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.guide-first .guide-choice{min-height:60px;text-align:center}
+.guide-choice:active{transform:translateY(3px);box-shadow:none}
+.guide-choice:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.guide-bottom{margin-top:7px}
+.guide-recap{font-size:13px;color:#555;margin:0}
+.keyword-search{margin-top:8px;font-size:13px}
+.keyword-search summary{cursor:pointer;text-align:center;font-weight:700;padding:8px}
+.keyword-search[open] #search{margin-top:8px}
+@media(prefers-reduced-motion:reduce){.guide-choice:active{transform:none}}
