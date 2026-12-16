@@ -6,4 +6,6 @@
 将来: 予約カレンダー・通知、データ更新履歴、管理画面。
 日付検索: 体験開催日（JSTの日付、複数可）・施設の営業曜日と休館日を区別する。予約空き状況とは別。日付不明は日付指定検索に含めない。現在の試作は架空サンプルの曜日のみで、実際の開催や営業は未確認。
 
-特別な体験: organizer_name, organizer_type (company/hotel), major_organizer, category, participation (joint/observer/child_only/unknown), booking_required, booking_open_rule, official_url, checked_at, schedule_status, publication_status (listed/candidate/past)。現段階は独立した公式情報の一覧。日付・通常検索との統合は開催日と料金の構造化後に実施する。
+特別な体験: organizer_name, organizer_type (company/hotel), major_organizer, category, participation (joint/accompanied_observer/child_only/unknown), booking_required, booking_open_rule, official_url, checked_at, schedule_status, publication_status (listed/candidate/past)。現段階は独立した公式情報の一覧。日付・通常検索との統合は開催日と料金の構造化後に実施する。
+
+掲載対象は親子参加または保護者同伴・見守り型。子ども主体でも保護者が同伴可能なら対象に含める。預かり・保護者不在型は対象外。同伴・見学条件は店舗別に確認し、不明な場合は明示する。
