@@ -127,17 +127,9 @@
 @media(prefers-reduced-motion:reduce){.date-button:active{transform:none}}
 
 /* Compact switch: only the active search panel occupies vertical space. */
-.search-modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#f1f1f1;border-radius:14px;padding:4px;margin-bottom:16px}
-.search-modes button{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:7px 4px;border:0;border-radius:10px;background:transparent;color:#555;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer}
-.search-modes button[aria-selected=true]{background:white;color:var(--ink);box-shadow:0 2px 0 #d5d5d5}
-.search-modes svg{flex:0 0 17px;width:17px;height:17px}
-.search-modes button:first-child svg{fill:currentColor}
-.search-modes button:focus-visible,.condition-chip:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.mode-dot{width:7px;height:7px;flex:0 0 7px;background:var(--yellow);border-radius:50%;border:1px solid #a98700}
+.condition-chip:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .active-search-conditions{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .condition-chip{background:#f2f2f2;border:1px solid #d5d5d5;border-radius:999px;color:var(--ink);font-size:12px;padding:5px 10px;min-height:32px;cursor:pointer}
-#date-panel .date-search{margin-bottom:0}
-@media(max-width:350px){.search-modes button{font-size:12px;gap:4px}}
 
 /* Compact, independent collection of reservation-based experiences. */
 .special-intro{font-size:13px;color:#555;margin:0 0 12px}
