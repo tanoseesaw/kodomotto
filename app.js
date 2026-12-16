@@ -94,6 +94,11 @@ function officialLink(value){
  if(typeof value!=="string"||!value.trim())return null;
  try{const url=new URL(value);return url.protocol==="https:"&&!url.username&&!url.password?url.href:null;}catch{return null;}
 }
+function facilityStatus(value){
+ if(value===true||value==="yes")return {state:"available",label:"利用可"};
+ if(value===false||value==="no")return {state:"unavailable",label:"非対応"};
+ return {state:"unknown",label:"未確認"};
+}
 function approvedImage(image){
  if(!image||image.permission!=="approved")return null;
  if(![image.license,image.credit].every(v=>typeof v==="string"&&v.trim()))return null;
@@ -121,7 +126,7 @@ function playHaptic(kind="select", device=typeof navigator==="undefined"?null:na
  if(!Object.prototype.hasOwnProperty.call(durations,kind))return false;
  try{return device.vibrate(durations[kind])===true;}catch{return false;}
 }
-if(typeof module!=="undefined") module.exports={searchSpots,childPrice,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate,approvedImage,officialLink};
+if(typeof module!=="undefined") module.exports={searchSpots,childPrice,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate,approvedImage,officialLink,facilityStatus};
 if(typeof document!=="undefined"){
  const $=id=>document.getElementById(id);
  // A decorative mascot sleeps after 30 seconds without interaction.
@@ -285,6 +290,32 @@ if(typeof document!=="undefined"){
   }
   section.append(dl);return section;
  }
+ function detailFacilities(s){
+  const section=document.createElement("section");section.className="detail-section";
+  section.append(detailText("h3","こども連れの設備"));
+  const icons={
+   stroller:infoIcons.stroller,
+   diaper:'<circle cx="7" cy="9" r="2.5"/><path d="M10 8h9v5h-9zM2 15h20v2H2zM4 17h2v6H4zM18 17h2v6h-2z"/>',
+   nursing:'<path fill-rule="evenodd" d="M10 2h4v4l3 3v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l3-3V2Zm-1 10v2h6v-2H9Z"/>',
+   male:infoIcons.family,
+   food:'<path d="M3 2h2v7h2V2h2v7h2V2h2v8q0 3-4 4v8H6v-8q-3-1-3-4ZM20 2q-5 3-5 10v2h3v8h3V2Z"/>',
+   accessible:'<circle cx="11" cy="3.5" r="2.5"/><path d="M9 7h3l1 5h6l3 8-3 1-2.5-6H10Z"/><path d="M7 10a6 6 0 1 0 9 8" stroke="currentColor" stroke-width="2.7" fill="none" stroke-linecap="round"/>',
+   disposal:'<path d="M4 5h16v2H4zM9 2h6v2H9zM6 8h12l-1 14H7Z"/>',
+   cry:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><path d="M8 15q4 5 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+  };
+  const grid=document.createElement("div");grid.className="facility-grid";
+  for(const [icon,label,value] of [
+   ["stroller","ベビーカー",s.stroller],["diaper","おむつ交換台",s.diaper_table],["nursing","授乳室",s.nursing_room],
+   ["male","男性の育児設備利用",s.diaper_table_male_access],["food","飲食スペース",s.dining_space],["accessible","バリアフリー",s.accessible],
+   ["disposal","おむつ処分",s.diaper_disposal],["cry","泣いても大丈夫",s.crying_allowed]
+  ]){
+   const status=facilityStatus(value),tile=document.createElement("div");tile.className="facility-tile";tile.dataset.state=status.state;
+   const glyph=document.createElement("span");glyph.className="facility-icon";glyph.setAttribute("aria-hidden","true");glyph.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" focusable="false">'+icons[icon]+'</svg>';
+   tile.append(glyph,detailText("span",label,"facility-label"),detailText("span",status.label,"facility-status"));grid.append(tile);
+  }
+  section.append(grid,detailText("p","屋内・屋外："+(s.indoor===true?"屋内":s.indoor===false?"屋外":"未確認"),"detail-disclaimer"));
+  return section;
+ }
  function experienceLinks(s){
   const section=document.createElement("section");section.className="detail-section detail-links";
   section.append(detailText("h3","公式情報・予約"));
@@ -325,9 +356,7 @@ if(typeof document!=="undefined"){
    detailSection("料金",[
     ["大人",yen(s.adult)],["子ども",yen(s.child)],["年齢別無料条件",s.freeUnder?s.freeUnder+"歳未満無料（例）":"年齢別無料設定なし"],...(age!==null?[["選択した"+age+"歳の料金",yen(childPrice(s,age))]]:[]),["障害者割引","未確認"],["介助者割引","未確認"]
    ]),
-   detailSection("こども連れの設備",[
-    ["屋内・屋外",s.indoor?"屋内":"屋外"],["ベビーカー",s.stroller?"利用可（例）":"利用不可（例）"],["おむつ交換台","未確認"],["男性の利用可否","未確認"],["授乳室","未確認"],["おむつ処分","未確認"],["飲食スペース","未確認"],["泣いても大丈夫か","未確認"],["バリアフリー","未確認"]
-   ]),
+   detailFacilities(s),
    detailSection("アクセス",[
     ["エリア",s.area],["住所・最寄り駅","未確認"]
    ]),
