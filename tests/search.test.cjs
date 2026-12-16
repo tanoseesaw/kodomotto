@@ -1,7 +1,7 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');const {searchSpots,childPrice,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate}=require('../app.js');
 test('無料は家族双方が無料',()=>assert.equal(searchSpots(spots,{query:'無料'}).length,1));
 test('雨の日は屋内',()=>assert.ok(searchSpots(spots,{query:'雨の日'}).every(s=>s.indoor)));
-test('複合条件',()=>assert.equal(searchSpots(spots,{query:'上野 恐竜',category:'みる',age:3,stroller:true}).length,1));
+test('複合条件',()=>assert.equal(searchSpots(spots,{query:'上野 恐竜',category:'みる・きく',age:3,stroller:true}).length,1));
 test('年齢制限',()=>assert.equal(searchSpots(spots,{category:'つくる',age:2}).length,0));
 test('6歳未満無料、6歳は有料',()=>{assert.equal(childPrice(spots[0],5),0);assert.equal(childPrice(spots[0],6),300);});
 test('該当なし',()=>assert.equal(searchSpots(spots,{query:'zzzz'}).length,0));
@@ -16,10 +16,12 @@ test('unknown schedule is not assumed to be open',()=>{assert.equal(matchesDate(
 
 {
  const {todayRecommendations}=require("../app.js");
- const items=[{category:"みる",weekdays:[3]},{category:"みる",weekdays:[3]},{category:"つくる",dates:["2026-12-16"]},{category:"あそぶ",weekdays:[0]},{category:"あじわう"}];
+ const items=[{category:"みる・きく",weekdays:[3]},{category:"みる・きく",weekdays:[3]},{category:"つくる",dates:["2026-12-16"]},{category:"あそぶ",weekdays:[0]},{category:"あじわう"}];
  const result=todayRecommendations(items,"2026-12-16");
  require("node:assert/strict").equal(result.length,3);
  require("node:assert/strict").equal(new Set(result.map(s=>s.category)).size,2);
  require("node:assert/strict").ok(result.every(s=>items.indexOf(s)<3));
  require("node:assert/strict").deepEqual(todayRecommendations(items,"2026-12-17"),[]);
 }
+
+ test("0歳からのコンサートをみる・きくで検索",()=>assert.equal(searchSpots(spots,{category:"みる・きく",query:"コンサート",age:0}).length,1));
