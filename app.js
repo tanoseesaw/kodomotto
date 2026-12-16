@@ -288,7 +288,7 @@ if(typeof document!=="undefined"){
   cardDetail("adult","大人 "+yen(s.adult)),
   cardDetail("child","子ども "+yen(childPrice(s,age))),
   cardDetail("free",s.freeUnder?s.freeUnder+"歳未満無料（例）":"年齢別無料設定なし"),
-  cardDetail("family","大人1人＋子ども1人："+yen(s.adult+childPrice(s,age))),
+
   cardDetail(s.indoor?"indoor":"outdoor",s.indoor?"屋内":"屋外"),
   cardDetail(s.stroller?"stroller":"noStroller",s.stroller?"ベビーカー可":"ベビーカー不可")
  );
