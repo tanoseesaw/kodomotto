@@ -4,3 +4,4 @@
 料金: experience_id, adult_price, child_price, age_from/to, free_age_rule, disability_discount, companion_discount, conditions, currency (JPY).
 年齢・人数・割引に応じた合計を算出する。予約開始時刻はタイムゾーン付き。設備は yes/no/unknown の三値。出典が不明な情報を確定扱いしない。
 将来: 予約カレンダー・通知、データ更新履歴、管理画面。
+日付検索: 体験開催日（JSTの日付、複数可）・施設の営業曜日と休館日を区別する。予約空き状況とは別。日付不明は日付指定検索に含めない。現在の試作は架空サンプルの曜日のみで、実際の開催や営業は未確認。
