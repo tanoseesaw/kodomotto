@@ -13,3 +13,13 @@ test('Tokyo date rolls over at JST midnight',()=>assert.equal(tokyoDateKey(new D
 test('date choices cross month and year boundaries',()=>assert.deepEqual(dateChoices('2026-12-31',3).map(d=>d.key),['2026-12-31','2027-01-01','2027-01-02']));
 test('date filters combine with category',()=>{assert.equal(searchSpots(spots,{category:'つくる',date:'2026-12-17'}).length,0);assert.equal(searchSpots(spots,{category:'つくる',date:'2026-12-19'}).length,1);});
 test('unknown schedule is not assumed to be open',()=>{assert.equal(matchesDate({},'2026-12-16'),false);assert.equal(matchesDate({},''),true);assert.equal(matchesDate({dates:['2026-12-16']},'2026-12-16'),true);});
+
+{
+ const {todayRecommendations}=require("../app.js");
+ const items=[{category:"みる",weekdays:[3]},{category:"みる",weekdays:[3]},{category:"つくる",dates:["2026-12-16"]},{category:"あそぶ",weekdays:[0]},{category:"あじわう"}];
+ const result=todayRecommendations(items,"2026-12-16");
+ require("node:assert/strict").equal(result.length,3);
+ require("node:assert/strict").equal(new Set(result.map(s=>s.category)).size,2);
+ require("node:assert/strict").ok(result.every(s=>items.indexOf(s)<3));
+ require("node:assert/strict").deepEqual(todayRecommendations(items,"2026-12-17"),[]);
+}
