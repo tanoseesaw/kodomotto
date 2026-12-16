@@ -2,7 +2,7 @@
 const spots = [
   {
     "name": "恐竜と化石の展示（例）",
-    "category": "みる",
+    "category": "みる・きく",
     "area": "上野",
     "tags": "恐竜 科学 雨の日",
     "min": 0,
@@ -49,10 +49,10 @@ const spots = [
     "freeUnder": 0
   },
   {
-    "name": "小さな音楽会（例）",
-    "category": "みる",
+    "name": "0歳からのコンサート（例）",
+    "category": "みる・きく",
     "area": "東京",
-    "tags": "音楽 雨の日",
+    "tags": "音楽 コンサート 0歳 赤ちゃん 親子 クラシック 雨の日",
     "min": 0,
     "indoor": true,
     "stroller": false,
