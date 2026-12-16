@@ -111,3 +111,21 @@
 
 /* Pointer and keyboard presses share one transition, never a second click bounce. */
 @media(prefers-reduced-motion:reduce){.category.category-pressing{--press-depth:0px;--press-thickness:5px;transform:none}}
+
+/* Horizontal calendar filter; same raised-button language as categories. */
+.date-search{margin:0 0 18px;min-width:0}
+.date-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.date-heading h3{font-size:17px;margin:0;font-weight:900}
+.date-heading small,.date-note{font-size:12px;color:#666}
+.date-scroll{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:3px 3px 10px;scroll-padding-inline:3px}
+.date-button{flex:0 0 58px;min-height:70px;display:grid;align-content:center;justify-items:center;gap:2px;padding:6px 4px;background:white;border:2px solid #dedede;border-radius:12px;box-shadow:0 4px 0 #dedede;scroll-snap-align:start;touch-action:manipulation;transition:background 120ms,border-color 120ms,transform 80ms,box-shadow 80ms}
+.date-button:first-child{flex-basis:82px}
+.date-button strong{font-size:19px;font-weight:900;line-height:1.3}
+.date-button small{font-size:12px;color:#666;white-space:nowrap;font-weight:700}
+.date-button[data-weekday="6"] small{color:#2855e8}
+.date-button[data-weekday="0"] small{color:#c62948}
+.date-button[aria-pressed=true]{background:var(--yellow);border-color:#d5ac00;box-shadow:0 4px 0 #d5ac00}
+.date-button[aria-pressed=true] small{color:var(--ink)}
+.date-button:active{transform:translateY(4px);box-shadow:none}
+.date-note{margin-top:3px}
+@media(prefers-reduced-motion:reduce){.date-button:active{transform:none}}
