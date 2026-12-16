@@ -15,3 +15,5 @@
 画像: image (nullable) = {url, source_url, permission (approved/pending/denied), license, credit, alt, width, height, bytes, verified_at}。掲載許可の根拠は管理側で保管する。公開画面は approved かつ出典・ライセンス・クレジットがあるHTTPS画像のみ、詳細を開いた時に読込。一覧はSVG。初期の架空サンプルに写真は登録しない。将来ローカルWebP配信を追加する際は公開ワークフローの許可リストを更新する。
 
 体験の公式リンク: official_url, booking_url, source_url, verified_at。公式確認済みのHTTPS URLを登録し、詳細画面で公式サイト・予約先・出典を区別して表示。未確認は null、架空のデータには実在URLを登録しない。
+
+施設候補: id, name, area, mood, category, lat, lon, official_url, source_url, verified_at。座標は概略で直線距離の目安。年齢・料金・営業日未確認は施設案内として分離し、実際の体験検索の一致件数には含めない。端末の位置情報はメモリ内のみ保持。
