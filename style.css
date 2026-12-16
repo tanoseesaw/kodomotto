@@ -44,7 +44,7 @@
 
 /* Category identity: same colors and artwork throughout the site. */
 :root{--green:#58cc02}
-[data-category="みる"]{--category-color:var(--yellow);--category-tint:#fff5c2;--category-edge:#d5ac00;--category-text:var(--ink)}
+[data-category="みる・きく"]{--category-color:var(--yellow);--category-tint:#fff5c2;--category-edge:#d5ac00;--category-text:var(--ink)}
 [data-category="つくる"]{--category-color:var(--blue);--category-tint:#e9eeff;--category-edge:#2855e8;--category-text:#fff}
 [data-category="あそぶ"]{--category-color:var(--green);--category-tint:#eaf9d9;--category-edge:#3a9600;--category-text:var(--ink)}
 [data-category="あじわう"]{--category-color:var(--pink);--category-tint:#ffebf1;--category-edge:#d63367;--category-text:var(--ink)}
@@ -75,7 +75,7 @@
 
 /* Raised, rounded selection buttons. White at rest, colored when selected.
    The solid lower edge disappears only during the physical press. */
-[data-category="みる"]{--category-selected:#fff0a3;--selected-edge:#d9ae00}
+[data-category="みる・きく"]{--category-selected:#fff0a3;--selected-edge:#d9ae00}
 [data-category="つくる"]{--category-selected:#dce6ff;--selected-edge:#7893f2}
 [data-category="あそぶ"]{--category-selected:#dff5ca;--selected-edge:#77b83a}
 [data-category="あじわう"]{--category-selected:#ffdce8;--selected-edge:#eb78a1}
@@ -265,3 +265,6 @@
 .today-card{min-width:0;scroll-snap-align:start;align-content:start;gap:6px}
 .today-card h3{font-size:15px;line-height:1.45}
 @media(max-width:650px){.today-cards{grid-auto-columns:clamp(155px,48%,190px)}}
+
+/* Longer category name stays on one line at narrow widths. */
+.category[data-category="みる・きく"] strong{font-size:clamp(18px,2.7vw,26px);white-space:nowrap}
