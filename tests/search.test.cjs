@@ -23,3 +23,5 @@ test("画像は掲載許可と出典が揃った場合のみ利用",()=>{const {
 test("公式リンクは有効なHTTPS URLのみ",()=>{const {officialLink}=require("../app.js");assert.equal(officialLink("https://example.com/event"),"https://example.com/event");for(const invalid of [null,"","javascript:alert(1)","http://example.com","https://user:pass@example.com","/event"])assert.equal(officialLink(invalid),null);});
 
 test("設備の三値状態",()=>{const {facilityStatus}=require("../app.js");for(const v of [true,"yes"])assert.equal(facilityStatus(v).state,"available");for(const v of [false,"no"])assert.equal(facilityStatus(v).state,"unavailable");for(const v of [null,undefined,"unknown","false",0])assert.equal(facilityStatus(v).state,"unknown");});
+
+test("非対応設備は横線で表示",()=>{const {facilityStatus}=require("../app.js");assert.equal(facilityStatus(false).label,"─");assert.equal(facilityStatus("unknown").label,"未確認");});
