@@ -1,0 +1,111 @@
+"use strict";
+const spots = [
+  {
+    "name": "恐竜と化石の展示（例）",
+    "category": "みる",
+    "area": "上野",
+    "tags": "恐竜 科学 雨の日",
+    "min": 0,
+    "indoor": true,
+    "stroller": true,
+    "adult": 600,
+    "child": 300,
+    "freeUnder": 6
+  },
+  {
+    "name": "親子でつくる紙のアトリエ（例）",
+    "category": "つくる",
+    "area": "蔵前",
+    "tags": "工作 雨の日 アート",
+    "min": 3,
+    "indoor": true,
+    "stroller": true,
+    "adult": 1000,
+    "child": 800,
+    "freeUnder": 0
+  },
+  {
+    "name": "広場でまるを探そう（例）",
+    "category": "あそぶ",
+    "area": "上野",
+    "tags": "無料 公園",
+    "min": 0,
+    "indoor": false,
+    "stroller": true,
+    "adult": 0,
+    "child": 0,
+    "freeUnder": 0
+  },
+  {
+    "name": "親子で楽しむランチ体験（例）",
+    "category": "あじわう",
+    "area": "浅草",
+    "tags": "食事 雨の日",
+    "min": 4,
+    "indoor": true,
+    "stroller": false,
+    "adult": 2500,
+    "child": 1200,
+    "freeUnder": 0
+  },
+  {
+    "name": "小さな音楽会（例）",
+    "category": "みる",
+    "area": "東京",
+    "tags": "音楽 雨の日",
+    "min": 0,
+    "indoor": true,
+    "stroller": false,
+    "adult": 1500,
+    "child": 500,
+    "freeUnder": 0
+  },
+  {
+    "name": "親子のパンづくり（例）",
+    "category": "つくる",
+    "area": "清澄白河",
+    "tags": "食 工作 雨の日",
+    "min": 5,
+    "indoor": true,
+    "stroller": false,
+    "adult": 2000,
+    "child": 1000,
+    "freeUnder": 0
+  }
+];
+function searchSpots(items, {query="", category="", age=null, indoor=false, stroller=false}={}) {
+ const tokens=query.normalize("NFKC").toLowerCase().trim().split(/\s+/u).filter(Boolean);
+ return items.filter(s=>(!category||s.category===category)&&(age===null||age>=s.min)&&(!indoor||s.indoor)&&(!stroller||s.stroller)&&tokens.every(t=>t==="無料"?s.adult===0&&s.child===0:t==="雨の日"?s.indoor:[s.name,s.area,s.tags,s.category].join(" ").normalize("NFKC").toLowerCase().includes(t)));
+}
+function childPrice(s, age){return age!==null && age<s.freeUnder?0:s.child;}
+if(typeof module!=="undefined") module.exports={searchSpots,childPrice,spots};
+if(typeof document!=="undefined"){
+ const $=id=>document.getElementById(id);
+ const menu=$("menu"),nav=$("nav");
+ menu.addEventListener("click",()=>{nav.hidden=!nav.hidden;menu.setAttribute("aria-expanded",String(!nav.hidden));});
+ nav.addEventListener("click",e=>{if(e.target.closest("a")){nav.hidden=true;menu.setAttribute("aria-expanded","false");}});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!nav.hidden){nav.hidden=true;menu.setAttribute("aria-expanded","false");menu.focus();}});
+ $("hero-faces").append(...Array.from(document.querySelectorAll(".brand .face"),el=>el.cloneNode(true)));
+ for(let i=0;i<=18;i++){const opt=document.createElement("option");opt.value=String(i);opt.textContent=i+"歳";$("age").append(opt);}
+ let category="";
+ const yen=n=>n===0?"無料":n.toLocaleString("ja-JP")+"円";
+ const categoryButtons=[...document.querySelectorAll("[data-category]")];
+ function render(){
+ const age=$("age").value===""?null:Number($("age").value);
+ const filtered=searchSpots(spots,{query:$("query").value,category,age,indoor:$("indoor").checked,stroller:$("stroller").checked});
+ categoryButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.category===category)));
+ $("status").textContent=filtered.length+"件のサンプル"+(filtered.length?"":"：条件を変えてみてね。");
+ $("cards").replaceChildren();
+ filtered.forEach(s=>{
+ const article=document.createElement("article");article.className="card";
+ const fields=[["span",s.category,"pill"],["h3",s.name,""],["p",s.area+" / "+s.min+"歳〜",""],["p","大人 "+yen(s.adult)+"・子ども "+yen(childPrice(s,age)),""],["p",s.freeUnder?s.freeUnder+"歳未満無料（例）":"年齢別無料設定なし",""],["p","大人1人＋子ども1人："+yen(s.adult+childPrice(s,age)),""],["p",(s.indoor?"屋内":"屋外")+" / "+(s.stroller?"ベビーカー可":"ベビーカー不可"),""]];
+ fields.forEach(([tag,value,cls])=>{const el=document.createElement(tag);el.textContent=value;if(cls)el.className=cls;article.append(el);});$("cards").append(article);
+ });}
+ const jump=()=>{render();$("results").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});};
+ $("search").addEventListener("submit",e=>{e.preventDefault();jump();});
+ document.querySelectorAll("[data-query]").forEach(b=>b.addEventListener("click",()=>{$("query").value=b.dataset.query;jump();}));
+ categoryButtons.forEach(b=>b.addEventListener("click",()=>{category=category===b.dataset.category?"":b.dataset.category;render();}));
+ ["age","indoor","stroller"].forEach(id=>$(id).addEventListener("change",render));
+ $("reset").addEventListener("click",()=>{category="";$("query").value="";$("age").value="";$("indoor").checked=false;$("stroller").checked=false;render();});
+ render();
+}

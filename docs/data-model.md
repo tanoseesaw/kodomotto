@@ -1,0 +1,6 @@
+# データ設計（案）
+施設: id, name, address, area, coordinates, official_url, access, indoor, stroller_entry, stroller_inside, diaper_table, diaper_table_male_access, diaper_disposal, nursing_room, toilets, kids_menu, source_url, verified_at.
+体験: id, facility_id (nullable), title, category, description, start/end, min/max_age, adult_accompaniment, booking_required, booking_open_at, booking_url, source_url, verified_at.
+料金: experience_id, adult_price, child_price, age_from/to, free_age_rule, disability_discount, companion_discount, conditions, currency (JPY).
+年齢・人数・割引に応じた合計を算出する。予約開始時刻はタイムゾーン付き。設備は yes/no/unknown の三値。出典が不明な情報を確定扱いしない。
+将来: 予約カレンダー・通知、データ更新履歴、管理画面。
