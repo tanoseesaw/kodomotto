@@ -1,0 +1,119 @@
+name: Publish site and PR previews
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["PR preview request"]
+    types: [completed]
+permissions: {}
+concurrency:
+  group: kodomotto-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      previews: ${{ steps.stage.outputs.previews }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Collect static site and same-repository PR previews
+        id: stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/site/previews"
+          export SITE="$RUNNER_TEMP/site"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" |
+            jq -cs --arg repo "$GITHUB_REPOSITORY" '[.[][] | select(.head.repo.full_name == $repo) | {number,sha:.head.sha}]' > "$RUNNER_TEMP/prs.json"
+          export PRS="$RUNNER_TEMP/prs.json"
+          python3 - <<'PY'
+          import json, os, pathlib, re, subprocess
+          site = pathlib.Path(os.environ["SITE"])
+          prs = json.loads(pathlib.Path(os.environ["PRS"]).read_text())
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+          def stage(sha, dest):
+              if not re.fullmatch(r"[a-f0-9]{40}", sha):
+                  raise ValueError("Invalid commit SHA")
+              dest.mkdir(parents=True, exist_ok=True)
+              # Only known public assets. Never execute PR code or extract arbitrary paths.
+              for name in ("index.html", "style.css", "app.js", "icon.svg"):
+                  entry = git("ls-tree", sha, "--", name).decode()
+                  if not entry.startswith(("100644 blob ", "100755 blob ")):
+                      raise ValueError("Missing or non-regular asset: " + name)
+                  (dest / name).write_bytes(git("show", sha + ":" + name))
+              html = dest / "index.html"
+              text = html.read_text()
+              for asset in ("style.css", "app.js"):
+                  text = re.sub(r'(["\x27])' + re.escape(asset) + r'(?:\?[^"\x27]*)?\1',
+                                lambda m: m.group(1) + asset + "?v=" + sha[:12] + m.group(1), text)
+              html.write_text(text)
+          main = git("rev-parse", "HEAD").decode().strip()
+          stage(main, site)
+          previews = []
+          for pr in prs:
+              number, sha = pr["number"], pr["sha"]
+              if type(number) is not int or number < 1 or not re.fullmatch(r"[a-f0-9]{40}", sha):
+                  raise ValueError("Invalid PR metadata")
+              subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", sha], check=True)
+              stage(sha, site / "previews" / ("pr-" + str(number)))
+              previews.append(pr)
+          (site / ".nojekyll").touch()
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("previews=" + json.dumps(previews, separators=(",", ":")), file=out)
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
+  comment:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PREVIEWS: ${{ needs.build.outputs.previews }}
+      BASE_URL: ${{ needs.deploy.outputs.url }}
+    steps:
+      - name: Post or update preview links
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS=$'\t' read -r number sha; do
+            [[ "$number" =~ ^[0-9]+$ && "$sha" =~ ^[a-f0-9]{40}$ ]] || exit 1
+            url="${BASE_URL%/}/previews/pr-$number/?v=$sha"
+            body=$(printf '<!-- kodomotto-preview -->\n### プレビュー公開済み\n[スマホで変更内容を確認](%s)\n\n対象コミット: `%s`\n\nPRを閉じると次の公開処理で削除されます。' "$url" "$sha")
+            comment=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$number/comments?per_page=100" | jq -rs '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- kodomotto-preview -->")))] | first | .id // empty')
+            if [[ -n "$comment" ]]; then
+              gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment" -f body="$body" >/dev/null
+            else
+              gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$number/comments" -f body="$body" >/dev/null
+            fi
+          done < <(jq -r '.[] | [.number,.sha] | @tsv' <<< "$PREVIEWS")
