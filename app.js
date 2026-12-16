@@ -139,7 +139,19 @@ if(typeof document!=="undefined"){
  const jump=()=>{render();$("results").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});};
  $("search").addEventListener("submit",e=>{e.preventDefault();haptic("confirm");jump();});
  document.querySelectorAll("[data-query]").forEach(b=>b.addEventListener("click",()=>{haptic("select");$("query").value=b.dataset.query;jump();}));
- categoryButtons.forEach(b=>b.addEventListener("click",()=>{const deselect=category===b.dataset.category;haptic(deselect?"deselect":"select");category=deselect?"":b.dataset.category;render();}));
+ // Replay a short, stronger icon gesture on every activation, including deselection.
+ const tapMotionTimers=new WeakMap();
+ function reactToCategoryTap(button){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  clearTimeout(tapMotionTimers.get(button));
+  button.classList.remove("category-reacting");
+  void button.offsetWidth;
+  button.classList.add("category-reacting");
+  tapMotionTimers.set(button,setTimeout(()=>{
+   button.classList.remove("category-reacting");tapMotionTimers.delete(button);
+  },720));
+ }
+ categoryButtons.forEach(b=>b.addEventListener("click",()=>{const deselect=category===b.dataset.category;haptic(deselect?"deselect":"select");category=deselect?"":b.dataset.category;render();reactToCategoryTap(b);}));
  ["age","indoor","stroller"].forEach(id=>$(id).addEventListener("change",render));
  $("reset").addEventListener("click",()=>{haptic("deselect");category="";$("query").value="";$("age").value="";$("indoor").checked=false;$("stroller").checked=false;render();});
  render();
