@@ -166,3 +166,10 @@
 .special-source{font-size:11px;color:#666;margin:12px 0 0}
 @media(max-width:350px){.special-group{font-size:12px;gap:4px}.special-group svg{width:27px;height:27px;flex-basis:27px}}
 @media(prefers-reduced-motion:reduce){.special-group:active{transform:none}}
+
+/* Hero character: a soft asymmetric cloud with the familiar K expression.
+   Keep the header mark unchanged; remove the unused tagline spacing. */
+.hero-body{margin-bottom:0}
+.hero-mascot{display:block;width:clamp(80px,12vw,122px);height:auto;flex-shrink:0;overflow:visible}
+.mascot-eyes{transform-box:fill-box;transform-origin:center;animation:blink 6.2s infinite}
+@media(max-width:650px){.hero-body{margin-bottom:0}.hero-mascot{width:78px}}
