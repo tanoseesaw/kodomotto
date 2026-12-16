@@ -142,3 +142,29 @@
 .condition-chip{background:#fff5c2;border:1px solid #d5ac00;border-radius:999px;color:var(--ink);font-size:12px;padding:5px 10px;min-height:32px;cursor:pointer}
 #date-panel .date-search{margin-bottom:0}
 @media(max-width:350px){.search-modes button{font-size:12px;gap:4px}}
+
+/* Compact, independent collection of reservation-based experiences. */
+.special-intro{font-size:13px;color:#555;margin:0 0 12px}
+.special-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.special-group{min-width:0}
+.special-group summary{display:flex;align-items:center;gap:7px;min-height:60px;padding:8px;border:2px solid #dedede;border-radius:14px;background:white;box-shadow:0 4px 0 #dedede;font-size:14px;font-weight:900;cursor:pointer;list-style:none;touch-action:manipulation}
+.special-group summary::-webkit-details-marker{display:none}
+.special-group summary svg{width:34px;height:34px;flex:0 0 34px}
+.special-chevron{margin-left:auto;font-size:22px;line-height:1;color:#555}
+.special-group[open]{grid-column:1/-1}
+.special-group[open] summary{background:#fff5c2;border-color:#d5ac00;box-shadow:0 4px 0 #d5ac00}
+.special-group[open] .special-chevron{transform:rotate(90deg)}
+.special-group summary:active{transform:translateY(4px);box-shadow:none}
+.special-group summary:focus-visible,.special-link:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.special-list{display:grid;gap:10px;padding-top:14px}
+.special-card,.special-watch{border:1.5px solid #dedede;border-radius:14px;padding:14px;background:white}
+.special-meta{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
+.special-host{color:#555;font-size:12px;margin:9px 0 3px}
+.special-card h4{font-size:17px;line-height:1.4;margin:0 0 7px}
+.special-card p:not(.special-host),.special-watch p{font-size:13px;line-height:1.5;margin:5px 0;color:#444}
+.special-link{display:flex;align-items:center;justify-content:space-between;min-height:44px;background:var(--blue);color:white;border-radius:10px;padding:8px 12px;text-decoration:none;font-weight:800;font-size:13px;margin-top:12px}
+.special-watch{background:#f8f8f8;color:#555;font-size:13px}
+.special-watch a{font-size:12px;color:var(--blue);text-decoration:underline}
+.special-source{font-size:11px;color:#666;margin:12px 0 0}
+@media(max-width:350px){.special-group summary{font-size:12px;gap:4px}.special-group summary svg{width:27px;height:27px;flex-basis:27px}}
+@media(prefers-reduced-motion:reduce){.special-group summary:active{transform:none}}
