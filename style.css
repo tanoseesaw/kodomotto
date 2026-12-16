@@ -213,3 +213,17 @@
  50%{transform:scale(1.015,.985)}
 }
 @media(prefers-reduced-motion:reduce){.hero-mascot.is-sleeping{animation:none!important;transform:none}}
+
+/* Small optional roll control, separate from search and category buttons. */
+.hero-faces{align-items:center}
+.mascot-roll-button{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:11px;border:0;border-radius:50%;background:transparent;color:var(--ink);touch-action:manipulation}
+.mascot-roll-button svg{width:22px;height:22px}
+.mascot-roll-button:active{transform:scale(.94)}
+.mascot-roll-button:disabled{opacity:.3;cursor:default}
+.hero-mascot.is-rolling{animation:mascot-manual-roll 1.6s linear both}
+@keyframes mascot-manual-roll{
+ 0%{transform:rotate(0deg)}
+ 17.5%{transform:rotate(-6deg);animation-timing-function:cubic-bezier(.4,0,.2,1)}
+ 100%{transform:rotate(360deg)}
+}
+@media(prefers-reduced-motion:reduce){.hero-mascot.is-rolling{animation:none!important;transform:none}}
