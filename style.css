@@ -317,3 +317,13 @@ body.detail-open{overflow:hidden}
 .detail-external{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;border:1.5px solid #dedede;border-radius:12px;padding:10px 14px;background:white;color:var(--ink);text-decoration:none;font-size:14px;font-weight:800}
 .detail-external.primary{background:var(--blue);border-color:var(--blue);color:white}
 .detail-links .detail-disclaimer{margin:3px 0}
+
+/* Available facilities stand out, unknown and unavailable stay neutral. */
+.facility-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.facility-tile{background:#f1f1f1;color:#626262;border:1px solid #f1f1f1;border-radius:12px;padding:12px 5px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
+.facility-icon{display:grid;place-items:center;color:inherit;height:28px}
+.facility-icon svg{width:26px;height:26px;flex:none}
+.facility-label{font-size:12px;line-height:1.45;font-weight:800;overflow-wrap:anywhere}
+.facility-status{font-size:12px;line-height:1.4;margin-top:auto}
+.facility-tile[data-state="available"]{background:#dff5ca;border-color:#dff5ca;color:#276b12}
+.facility-tile[data-state="available"] .facility-status{font-weight:800}
