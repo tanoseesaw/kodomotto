@@ -285,3 +285,11 @@
 .special-choices{grid-template-columns:repeat(3,minmax(0,1fr))}
 .special-group{justify-content:center;gap:6px}
 @media(max-width:650px){.special-choices{gap:8px}.special-group{flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:8px 2px;min-height:78px;font-size:12px;text-align:center}.special-group>span:not(.special-chevron){white-space:nowrap}.special-group svg{width:29px;height:29px;flex:0 0 29px}.special-chevron{margin-left:0;font-size:15px}}
+
+/* Sleeping face rises and falls gently with the existing breathing cycle. */
+.hero-mascot.is-sleeping .mascot-expression{animation:mascot-sleep-face 5s ease-in-out infinite}
+@keyframes mascot-sleep-face{
+ 0%,100%{transform:translateY(1px)}
+ 50%{transform:translateY(-3px)}
+}
+@media(prefers-reduced-motion:reduce){.hero-mascot.is-sleeping .mascot-expression{animation:none!important;transform:none}}
