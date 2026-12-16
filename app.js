@@ -129,6 +129,32 @@ if(typeof document!=="undefined"){
  $("hero-faces").append(...Array.from(document.querySelectorAll(".brand .face"),el=>el.cloneNode(true)));
  for(let i=0;i<=18;i++){const opt=document.createElement("option");opt.value=String(i);opt.textContent=i+"歳";$("age").append(opt);}
  let category="",selectedDate="";
+ const modeTabs=[$("mode-category"),$("mode-date")];
+ function setSearchMode(index,focus=false){
+  modeTabs.forEach((tab,i)=>{
+   tab.setAttribute("aria-selected",String(i===index));tab.tabIndex=i===index?0:-1;
+   $(tab.getAttribute("aria-controls")).hidden=i!==index;
+  });
+  if(focus)modeTabs[index].focus();
+ }
+ modeTabs.forEach((tab,i)=>{
+  tab.addEventListener("click",()=>setSearchMode(i));
+  tab.addEventListener("keydown",e=>{
+   if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;
+   e.preventDefault();setSearchMode(e.key==="Home"?0:e.key==="End"?1:1-i,true);
+  });
+ });
+ function updateConditionSummary(){
+  $("category-dot").hidden=!category;$("date-dot").hidden=!selectedDate;
+  const summary=$("active-search-conditions");summary.replaceChildren();
+  const add=(label,clear)=>{
+   const b=document.createElement("button");b.type="button";b.className="condition-chip";b.textContent=label+" ×";b.setAttribute("aria-label",label+"の条件を解除");
+   b.addEventListener("click",()=>{haptic("deselect");clear();render();});summary.append(b);
+  };
+  if(category)add(category,()=>{category="";});
+  if(selectedDate){const d=days.find(d=>d.key===selectedDate);if(d)add(d.month+"月"+d.day+"日",()=>{selectedDate="";});}
+  summary.hidden=!category&&!selectedDate;
+ }
  const days=dateChoices();
  const dateStrip=$("date-scroll");
  const dayNames=["日","月","火","水","木","金","土"];
@@ -169,6 +195,7 @@ if(typeof document!=="undefined"){
  const age=$("age").value===""?null:Number($("age").value);
  const filtered=searchSpots(spots,{query:$("query").value,category,age,date:selectedDate,indoor:$("indoor").checked,stroller:$("stroller").checked});
  updateDateSelection();
+ updateConditionSummary();
  categoryButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.category===category)));
  $("status").textContent=filtered.length+"件のサンプル"+(filtered.length?"":"：条件を変えてみてね。");
  $("cards").replaceChildren();
