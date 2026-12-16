@@ -11,3 +11,5 @@
 掲載対象は親子参加または保護者同伴・見守り型。子ども主体でも保護者が同伴可能なら対象に含める。預かり・保護者不在型は対象外。同伴・見学条件は店舗別に確認し、不明な場合は明示する。
 
 特別な体験には experience_type (company_activity/hotel_activity/factory_tour) と prefecture_code を追加する。主催者種別と体験種別は分離し、工場見学だけ東京・神奈川・千葉・埼玉を対象にする。都外の所在地を明記。
+
+画像: image (nullable) = {url, source_url, permission (approved/pending/denied), license, credit, alt, width, height, bytes, verified_at}。掲載許可の根拠は管理側で保管する。公開画面は approved かつ出典・ライセンス・クレジットがあるHTTPS画像のみ、詳細を開いた時に読込。一覧はSVG。初期の架空サンプルに写真は登録しない。将来ローカルWebP配信を追加する際は公開ワークフローの許可リストを更新する。
