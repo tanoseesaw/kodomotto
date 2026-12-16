@@ -274,12 +274,6 @@
 .mascot-touch .hero-mascot,.mascot-touch:active .hero-mascot{opacity:1;filter:none;backface-visibility:visible;-webkit-backface-visibility:visible}
 .mascot-touch .mascot-body{opacity:1;fill:#fff}
 
-/* A compact text link keeps the special collection accessible without interrupting search results. */
-.special-shortcut{display:flex;justify-content:flex-end;margin-top:12px}
-.special-shortcut a{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:2px 0;font-size:13px;font-weight:800;color:var(--ink);text-decoration:none}
-.special-shortcut a span{font-size:20px;line-height:1}
-.special-shortcut a:hover{text-decoration:underline}
-.special-shortcut+#results{margin-top:20px}
 
 /* Three equal choices; keep the row stable when a panel is expanded. */
 .special-choices{grid-template-columns:repeat(3,minmax(0,1fr))}
