@@ -122,6 +122,16 @@ if(typeof document!=="undefined"){
   if(!hapticEnabled && supportsHaptics){try{navigator.vibrate(0);}catch{}}
  });
  const haptic=kind=>playHaptic(kind,undefined,hapticEnabled);
+ // Keep both special experience buttons in place; only the panel below changes.
+ const specialButtons=[...document.querySelectorAll(".special-group[aria-controls]")];
+ specialButtons.forEach(button=>button.addEventListener("click",()=>{
+  const opening=button.getAttribute("aria-expanded")!=="true";
+  specialButtons.forEach(other=>{
+   const expanded=opening&&other===button;
+   other.setAttribute("aria-expanded",String(expanded));
+   $(other.getAttribute("aria-controls")).hidden=!expanded;
+  });
+ }));
  const menu=$("menu"),nav=$("nav");
  menu.addEventListener("click",()=>{nav.hidden=!nav.hidden;menu.setAttribute("aria-expanded",String(!nav.hidden));});
  nav.addEventListener("click",e=>{if(e.target.closest("a")){nav.hidden=true;menu.setAttribute("aria-expanded","false");}});
