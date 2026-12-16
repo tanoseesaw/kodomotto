@@ -145,18 +145,16 @@
 
 /* Compact, independent collection of reservation-based experiences. */
 .special-intro{font-size:13px;color:#555;margin:0 0 12px}
-.special-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
-.special-group{min-width:0}
-.special-group summary{display:flex;align-items:center;gap:7px;min-height:60px;padding:8px;border:2px solid #dedede;border-radius:14px;background:white;box-shadow:0 4px 0 #dedede;font-size:14px;font-weight:900;cursor:pointer;list-style:none;touch-action:manipulation}
-.special-group summary::-webkit-details-marker{display:none}
-.special-group summary svg{width:34px;height:34px;flex:0 0 34px}
+.special-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.special-group{min-width:0;width:100%;text-align:left}
+.special-group{display:flex;align-items:center;gap:7px;min-height:60px;padding:8px;border:2px solid #dedede;border-radius:14px;background:white;box-shadow:0 4px 0 #dedede;font-size:14px;font-weight:900;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.special-group svg{width:34px;height:34px;flex:0 0 34px}
 .special-chevron{margin-left:auto;font-size:22px;line-height:1;color:#555}
-.special-group[open]{grid-column:1/-1}
-.special-group[open] summary{background:#fff5c2;border-color:#d5ac00;box-shadow:0 4px 0 #d5ac00}
-.special-group[open] .special-chevron{transform:rotate(90deg)}
-.special-group summary:active{transform:translateY(4px);box-shadow:none}
-.special-group summary:focus-visible,.special-link:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.special-list{display:grid;gap:10px;padding-top:14px}
+.special-group[aria-expanded="true"]{background:#fff5c2;border-color:#d5ac00;box-shadow:0 4px 0 #d5ac00}
+.special-group[aria-expanded="true"] .special-chevron{transform:rotate(90deg)}
+.special-group:active{transform:translateY(4px);box-shadow:none}
+.special-group:focus-visible,.special-link:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.special-list{grid-column:1/-1;display:grid;gap:10px;padding-top:2px}
 .special-card,.special-watch{border:1.5px solid #dedede;border-radius:14px;padding:14px;background:white}
 .special-meta{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
 .special-host{color:#555;font-size:12px;margin:9px 0 3px}
@@ -166,5 +164,5 @@
 .special-watch{background:#f8f8f8;color:#555;font-size:13px}
 .special-watch a{font-size:12px;color:var(--blue);text-decoration:underline}
 .special-source{font-size:11px;color:#666;margin:12px 0 0}
-@media(max-width:350px){.special-group summary{font-size:12px;gap:4px}.special-group summary svg{width:27px;height:27px;flex-basis:27px}}
-@media(prefers-reduced-motion:reduce){.special-group summary:active{transform:none}}
+@media(max-width:350px){.special-group{font-size:12px;gap:4px}.special-group svg{width:27px;height:27px;flex-basis:27px}}
+@media(prefers-reduced-motion:reduce){.special-group:active{transform:none}}
