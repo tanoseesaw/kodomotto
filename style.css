@@ -202,3 +202,14 @@
  100%{transform:rotate(360deg)}
 }
 @media(prefers-reduced-motion:reduce){.hero-mascot{animation:none!important;transform:none}}
+
+/* Sleeping is a separate visual state, not a frozen mid-rotation pose. */
+.hero-mascot.is-sleeping{animation:mascot-sleep-breath 5s ease-in-out infinite}
+.hero-mascot.is-sleeping .mascot-body,.hero-mascot.is-sleeping .mascot-eyes{animation:none!important}
+.hero-mascot.is-sleeping .mascot-eyes{opacity:0}
+.hero-mascot.is-sleeping .mascot-sleep-eyes{opacity:1}
+@keyframes mascot-sleep-breath{
+ 0%,100%{transform:scale(1)}
+ 50%{transform:scale(1.015,.985)}
+}
+@media(prefers-reduced-motion:reduce){.hero-mascot.is-sleeping{animation:none!important;transform:none}}
