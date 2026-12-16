@@ -247,8 +247,8 @@ if(typeof document!=="undefined"){
  // Original monochrome pictograms; the accompanying text carries the meaning.
  const infoIcons={
   pin:'<path fill-rule="evenodd" d="M12 2a8 8 0 0 0-8 8c0 5 6 10 8 12 2-2 8-7 8-12a8 8 0 0 0-8-8Zm0 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/>',
-  adult:'<circle cx="12" cy="4.5" r="3"/><path d="M8 9h8q2 0 2 2v5h-3v7h-2.5v-7h-1v7H9v-7H6v-5q0-2 2-2Z"/>',
-  child:'<circle cx="12" cy="9.5" r="3.5"/><path d="M9.5 14h5q1.5 0 2 1.5l1 3h-3v4h-2v-3h-1v3h-2v-4h-3l1-3q.5-1.5 2-1.5Z"/>',
+  adult:'<circle cx="12" cy="4.1" r="3"/><path d="M9 8.5h6a3 3 0 0 1 3 3V16h-2.5v6.5h-3V16h-1v6.5h-3V16H6v-4.5a3 3 0 0 1 3-3Z"/>',
+  child:'<circle cx="12" cy="9" r="3.25"/><path d="M10 13.5h4a2.5 2.5 0 0 1 2.5 2.5v3h-2v3.5h-2V19h-1v3.5h-2V19h-2v-3a2.5 2.5 0 0 1 2.5-2.5Z"/>',
   free:'<path fill-rule="evenodd" d="M3 3h10l9 9-10 10-9-9V3Zm5 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/>',
   family:'<circle cx="7" cy="4" r="2.8"/><circle cx="18" cy="9" r="2.5"/><path d="M4 8h6q2 0 2 2v5h-3v8H5v-8H2v-5q0-2 2-2Zm12 5h4q2 0 2 2v3h-2v5h-3v-5h-3v-3q0-2 2-2Z"/>',
   indoor:'<path fill-rule="evenodd" d="M2 10 12 2l10 8h-3v12H5V10H2Zm8 5v7h4v-7h-4Z"/>',
@@ -259,7 +259,7 @@ if(typeof document!=="undefined"){
  function cardDetail(icon,value){
   const line=document.createElement("p");line.className="card-detail";
   const glyph=document.createElement("span");glyph.className="card-detail-icon";glyph.setAttribute("aria-hidden","true");
-  glyph.innerHTML='<svg viewBox="0 0 24 24" focusable="false" fill="currentColor">'+infoIcons[icon]+'</svg>';
+  glyph.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" focusable="false" fill="currentColor">'+infoIcons[icon]+'</svg>';
   const label=document.createElement("span");label.textContent=value;
   line.append(glyph,label);return line;
  }
