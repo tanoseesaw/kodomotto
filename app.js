@@ -615,7 +615,23 @@ if(typeof document!=="undefined"){
   amusement:'<circle cx="42" cy="32" r="24" fill="none" stroke="#ff4f85" stroke-width="5"/><path d="M42 8v48M18 32h48M25 15l34 34M25 49l34-34M42 32 28 68h28Z" fill="none" stroke="#171717" stroke-width="3" stroke-linejoin="round"/><circle cx="42" cy="32" r="7" fill="#ffd000"/>',
   aquarium:'<path d="M8 35C25 8 51 13 64 34L80 20V51L64 37C48 59 25 60 8 35Z" fill="#2855e8"/><circle cx="26" cy="33" r="4" fill="#171717"/><circle cx="71" cy="10" r="4" fill="#91aaff"/>'
  };
- function renderGuide(focus=false){
+ // Collect the chosen pictures in two reserved slots beside the mascot.
+ let guideLandingTimer=null;
+ function syncGuideTokens(drop=""){
+  const place=guideStep===0?"":guideStep===1?guideDraft:guideSetting;
+  const mood=guideStep===2?guideMood:"";
+  for(const [id,key] of [["guide-token-place",place],["guide-token-mood",mood]]){
+   const slot=$(id);if(slot.dataset.art===key)continue;
+   slot.dataset.art=key;slot.replaceChildren();
+   if(!key||!guideArt[key])continue;
+   const picture=document.createElement("span");picture.className="guide-token-art";
+   picture.innerHTML='<svg viewBox="0 0 84 72" width="84" height="72" focusable="false">'+guideArt[key]+'</svg>';
+   slot.append(picture);
+   if(drop===key&&!matchMedia("(prefers-reduced-motion: reduce)").matches)picture.classList.add("is-landing");
+  }
+ }
+ function cancelGuideLanding(){if(guideLandingTimer!==null){clearTimeout(guideLandingTimer);guideLandingTimer=null;}}
+ function renderGuide(focus=false,drop=""){
   const q=$("guide-question"),opts=$("guide-options");opts.replaceChildren();
   $("guide-step").replaceChildren();$("guide-step").hidden=guideStep===2;
   if(guideStep<2){$("guide-step").setAttribute("aria-label",(guideStep+1)+"問目、全2問");for(let i=0;i<2;i++){const dot=document.createElement("span");dot.className="guide-progress-dot";dot.classList.toggle("is-current",i===guideStep);dot.classList.toggle("is-done",i<guideStep);dot.setAttribute("aria-hidden","true");$("guide-step").append(dot);}}
@@ -623,13 +639,18 @@ if(typeof document!=="undefined"){
   q.textContent=guideStep===0?"どこ行く？":guideStep===1?"どんな気分？":"こんな体験はどう？";
   opts.classList.toggle("guide-first",guideStep===0);opts.classList.toggle("guide-moods",guideStep===1);opts.classList.toggle("guide-complete",guideStep===2);
   function add(label,action,art){const b=document.createElement("button");b.type="button";b.className="guide-choice";if(art&&guideArt[art]){const picture=document.createElement("span");picture.className="guide-art";picture.setAttribute("aria-hidden","true");picture.innerHTML='<svg viewBox="0 0 84 72" width="84" height="72" focusable="false">'+guideArt[art]+'</svg>';b.append(picture);}const text=document.createElement("span");text.className="guide-label";text.textContent=label;b.append(text);b.addEventListener("click",()=>{haptic("select");action();});opts.append(b);}
-  if(guideStep===0){for(const [key,label] of [["outdoor","屋外"],["indoor","屋内"]])add(label,()=>{guideDraft=key;guideStep=1;renderGuide(true);},key);}
+  if(guideStep===0){for(const [key,label] of [["outdoor","屋外"],["indoor","屋内"]])add(label,()=>{guideDraft=key;guideStep=1;renderGuide(true,key);},key);}
   else if(guideStep===1){for(const m of guideChoices(guideDraft))add(m.label,()=>finishGuide(m.key),m.key);}
-  else{const recap=document.createElement("p");recap.className="guide-recap";recap.textContent=[guideSetting==="indoor"?"屋内":guideSetting==="outdoor"?"屋外":"",guideMoods.find(m=>m.key===guideMood)?.label||""].filter(Boolean).join("・")||"条件なし";opts.append(recap);add("体験をみる",jump);}
+  else{const recap=document.createElement("p");recap.className="guide-recap";recap.textContent=[guideSetting==="indoor"?"屋内":guideSetting==="outdoor"?"屋外":"",guideMoods.find(m=>m.key===guideMood)?.label||""].filter(Boolean).join("・")||"条件なし";opts.append(recap);add("体験をみる",()=>{cancelGuideLanding();jump();if(guideMood&&!nearbyPosition&&nearbyState==="idle")requestNearby();});}
+  syncGuideTokens(drop);
   if(focus)q.focus({preventScroll:true});
  }
- function finishGuide(mood){guideSetting=guideDraft;guideMood=mood;guideStep=2;category="";$("query").value="";$("indoor").checked=false;renderGuide();jump();if(mood&&!nearbyPosition&&nearbyState==="idle")requestNearby();}
- function resetGuide(){nearbyRequest++;nearbyPosition=null;nearbyState="idle";guideSetting="";guideMood="";guideDraft="";guideStep=0;renderGuide();}
+ function finishGuide(mood){
+  cancelGuideLanding();guideSetting=guideDraft;guideMood=mood;guideStep=2;category="";$("query").value="";$("indoor").checked=false;renderGuide(false,mood);render();
+  const complete=()=>{guideLandingTimer=null;if(guideStep!==2)return;jump();if(guideMood&&!nearbyPosition&&nearbyState==="idle")requestNearby();};
+  if(mood&&!matchMedia("(prefers-reduced-motion: reduce)").matches)guideLandingTimer=setTimeout(complete,520);else complete();
+ }
+ function resetGuide(){cancelGuideLanding();nearbyRequest++;nearbyPosition=null;nearbyState="idle";guideSetting="";guideMood="";guideDraft="";guideStep=0;renderGuide();}
  $("guide-reset").addEventListener("click",()=>{resetGuide();render();$("guide-question").focus({preventScroll:true});});
  $("guide-back").addEventListener("click",()=>{guideStep=0;renderGuide(true);});
  $("guide-skip").addEventListener("click",()=>{haptic("select");if(guideStep===0){guideDraft="";guideStep=1;renderGuide(true);}else if(guideStep===1)finishGuide("");});
