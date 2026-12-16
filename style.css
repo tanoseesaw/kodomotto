@@ -67,3 +67,8 @@
 .pill{background:var(--category-tint,#fff5c2);color:var(--ink);padding:4px 10px 4px 6px;gap:5px}
 .pill-icon-wrap{background:transparent;border-radius:0}
 .pill[data-category="あそぶ"]{--green:#3a9600}
+
+/* Cutlery frames the plate; both pieces move without crossing its edge. */
+.category .fork,.category .spoon{animation:cutlery-lift 6s var(--ease) infinite}
+.category .spoon{animation-delay:.16s}
+@keyframes cutlery-lift{0%,72%,90%,100%{transform:translateY(0)}80%{transform:translateY(-6px)}}
