@@ -617,38 +617,47 @@ if(typeof document!=="undefined"){
  };
  // Collect the chosen pictures in two reserved slots beside the mascot.
  let guideLandingTimer=null;
- function syncGuideTokens(drop=""){
+ function syncGuideTokens(drop="",from=null){
   const place=guideStep===0?"":guideStep===1?guideDraft:guideSetting;
   const mood=guideStep===2?guideMood:"";
   for(const [id,key] of [["guide-token-place",place],["guide-token-mood",mood]]){
-   const slot=$(id);if(slot.dataset.art===key)continue;
+   const slot=$(id);if(!slot||slot.dataset.art===key)continue;
    slot.dataset.art=key;slot.replaceChildren();
    if(!key||!guideArt[key])continue;
    const picture=document.createElement("span");picture.className="guide-token-art";
    picture.innerHTML='<svg viewBox="0 0 84 72" width="84" height="72" focusable="false">'+guideArt[key]+'</svg>';
    slot.append(picture);
-   if(drop===key&&!matchMedia("(prefers-reduced-motion: reduce)").matches)picture.classList.add("is-landing");
+   if(drop===key&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+    const target=picture.getBoundingClientRect();
+    const dx=from?from.left+from.width/2-target.left-target.width/2:0;
+    const dy=from?from.top+from.height/2-target.top-target.height/2:-72;
+    const scale=from&&target.width?from.width/target.width:1;
+    picture.style.setProperty("--drop-x",dx+"px");
+    picture.style.setProperty("--drop-y",dy+"px");
+    picture.style.setProperty("--drop-scale",String(Math.max(.5,Math.min(1.8,scale))));
+    picture.classList.add("is-landing");
+   }
   }
  }
  function cancelGuideLanding(){if(guideLandingTimer!==null){clearTimeout(guideLandingTimer);guideLandingTimer=null;}}
- function renderGuide(focus=false,drop=""){
+ function renderGuide(focus=false,drop="",from=null){
   const q=$("guide-question"),opts=$("guide-options");opts.replaceChildren();
   $("guide-step").replaceChildren();$("guide-step").hidden=guideStep===2;
   if(guideStep<2){$("guide-step").setAttribute("aria-label",(guideStep+1)+"問目、全2問");for(let i=0;i<2;i++){const dot=document.createElement("span");dot.className="guide-progress-dot";dot.classList.toggle("is-current",i===guideStep);dot.classList.toggle("is-done",i<guideStep);dot.setAttribute("aria-hidden","true");$("guide-step").append(dot);}}
   $("guide-reset").hidden=guideStep===0;$("guide-back").hidden=guideStep!==1;$("guide-skip").hidden=guideStep===2;
   q.textContent=guideStep===0?"どこ行く？":guideStep===1?"どんな気分？":"こんな体験はどう？";
   opts.classList.toggle("guide-first",guideStep===0);opts.classList.toggle("guide-moods",guideStep===1);opts.classList.toggle("guide-complete",guideStep===2);
-  function add(label,action,art){const b=document.createElement("button");b.type="button";b.className="guide-choice";if(art&&guideArt[art]){const picture=document.createElement("span");picture.className="guide-art";picture.setAttribute("aria-hidden","true");picture.innerHTML='<svg viewBox="0 0 84 72" width="84" height="72" focusable="false">'+guideArt[art]+'</svg>';b.append(picture);}const text=document.createElement("span");text.className="guide-label";text.textContent=label;b.append(text);b.addEventListener("click",()=>{haptic("select");action();});opts.append(b);}
-  if(guideStep===0){for(const [key,label] of [["outdoor","屋外"],["indoor","屋内"]])add(label,()=>{guideDraft=key;guideStep=1;renderGuide(true,key);},key);}
-  else if(guideStep===1){for(const m of guideChoices(guideDraft))add(m.label,()=>finishGuide(m.key),m.key);}
+  function add(label,action,art){const b=document.createElement("button");b.type="button";b.className="guide-choice";if(art&&guideArt[art]){const picture=document.createElement("span");picture.className="guide-art";picture.setAttribute("aria-hidden","true");picture.innerHTML='<svg viewBox="0 0 84 72" width="84" height="72" focusable="false">'+guideArt[art]+'</svg>';b.append(picture);}const text=document.createElement("span");text.className="guide-label";text.textContent=label;b.append(text);b.addEventListener("click",()=>{haptic("select");action(b.querySelector(".guide-art")?.getBoundingClientRect()||null);});opts.append(b);}
+  if(guideStep===0){for(const [key,label] of [["outdoor","屋外"],["indoor","屋内"]])add(label,from=>{guideDraft=key;guideStep=1;renderGuide(true,key,from);},key);}
+  else if(guideStep===1){for(const m of guideChoices(guideDraft))add(m.label,from=>finishGuide(m.key,from),m.key);}
   else{const recap=document.createElement("p");recap.className="guide-recap";recap.textContent=[guideSetting==="indoor"?"屋内":guideSetting==="outdoor"?"屋外":"",guideMoods.find(m=>m.key===guideMood)?.label||""].filter(Boolean).join("・")||"条件なし";opts.append(recap);add("体験をみる",()=>{cancelGuideLanding();jump();if(guideMood&&!nearbyPosition&&nearbyState==="idle")requestNearby();});}
-  syncGuideTokens(drop);
+  syncGuideTokens(drop,from);
   if(focus)q.focus({preventScroll:true});
  }
- function finishGuide(mood){
-  cancelGuideLanding();guideSetting=guideDraft;guideMood=mood;guideStep=2;category="";$("query").value="";$("indoor").checked=false;renderGuide(false,mood);render();
+ function finishGuide(mood,from=null){
+  cancelGuideLanding();guideSetting=guideDraft;guideMood=mood;guideStep=2;category="";$("query").value="";$("indoor").checked=false;renderGuide(false,mood,from);render();
   const complete=()=>{guideLandingTimer=null;if(guideStep!==2)return;jump();if(guideMood&&!nearbyPosition&&nearbyState==="idle")requestNearby();};
-  if(mood&&!matchMedia("(prefers-reduced-motion: reduce)").matches)guideLandingTimer=setTimeout(complete,520);else complete();
+  if(mood&&!matchMedia("(prefers-reduced-motion: reduce)").matches)guideLandingTimer=setTimeout(complete,580);else complete();
  }
  function resetGuide(){cancelGuideLanding();nearbyRequest++;nearbyPosition=null;nearbyState="idle";guideSetting="";guideMood="";guideDraft="";guideStep=0;renderGuide();}
  $("guide-reset").addEventListener("click",()=>{resetGuide();render();$("guide-question").focus({preventScroll:true});});
