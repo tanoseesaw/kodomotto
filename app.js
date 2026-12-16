@@ -191,23 +191,7 @@ if(typeof document!=="undefined"){
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!nav.hidden){nav.hidden=true;menu.setAttribute("aria-expanded","false");menu.focus();}});
  for(let i=0;i<=18;i++){const opt=document.createElement("option");opt.value=String(i);opt.textContent=i+"歳";$("age").append(opt);}
  let category="",selectedDate="";
- const modeTabs=[$("mode-category"),$("mode-date")];
- function setSearchMode(index,focus=false){
-  modeTabs.forEach((tab,i)=>{
-   tab.setAttribute("aria-selected",String(i===index));tab.tabIndex=i===index?0:-1;
-   $(tab.getAttribute("aria-controls")).hidden=i!==index;
-  });
-  if(focus)modeTabs[index].focus();
- }
- modeTabs.forEach((tab,i)=>{
-  tab.addEventListener("click",()=>setSearchMode(i));
-  tab.addEventListener("keydown",e=>{
-   if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;
-   e.preventDefault();setSearchMode(e.key==="Home"?0:e.key==="End"?1:1-i,true);
-  });
- });
  function updateConditionSummary(){
-  $("category-dot").hidden=!category;$("date-dot").hidden=!selectedDate;
   const summary=$("active-search-conditions");summary.replaceChildren();
   const add=(label,clear)=>{
    const b=document.createElement("button");b.type="button";b.className="condition-chip";b.textContent=label+" ×";b.setAttribute("aria-label",label+"の条件を解除");
