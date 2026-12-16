@@ -382,3 +382,5 @@ body.detail-open{overflow:hidden}
 .keyword-search summary::-webkit-details-marker{display:none}
 .keyword-search summary::after{content:" ＋"}
 .keyword-search[open] summary::after{content:" −"}
+
+.nearby-results{margin:14px 0 18px;padding:14px;border:1.5px solid #dedede;border-radius:16px;background:#fff}.nearby-results h3{font-size:17px;margin:0}.nearby-locate{border:1px solid #dedede;background:#fff;border-radius:10px;padding:8px;font-size:12px;font-weight:800;min-height:44px}.nearby-results #nearby-status,.nearby-note{font-size:12px;color:#555;line-height:1.5}.nearby-card{display:flex;align-items:center;gap:10px;text-align:left;width:100%;border:0;border-top:1px solid #dedede;background:#fff;padding:14px 0;min-height:58px}.nearby-info{display:grid;gap:3px;flex:1;min-width:0}.nearby-info strong{font-size:15px;line-height:1.4}.nearby-area{color:#666;font-size:12px}.nearby-distance{white-space:nowrap;font-size:12px;font-weight:800}.nearby-chevron{font-size:20px;color:#555}
