@@ -60,7 +60,7 @@
 @keyframes category-blink-open{0%,65%,76%,100%{transform:scaleY(1);opacity:1}69%,72%{transform:scaleY(0);opacity:0}}
 @keyframes category-blink-closed{0%,67%,74%,100%{opacity:0}69%,72%{opacity:1}}
 /* Swing: only the suspended seat and ropes move, with generous clearance. */
-.swing-seat{transform-origin:60px 24px;animation:swing-motion 4.8s ease-in-out infinite}
+.swing-seat{transform-box:view-box;transform-origin:50% 30%;animation:swing-motion 4.8s ease-in-out infinite}
 @keyframes swing-motion{0%,55%,100%{transform:rotate(0)}65%{transform:rotate(-10deg)}80%{transform:rotate(10deg)}92%{transform:rotate(0)}}
 
 /* The miniature icons sit directly in the soft category-colored tags. */
@@ -88,3 +88,20 @@
 .category[aria-pressed=true]::after,.category[aria-pressed=true]::before{opacity:1}
 @media(hover:hover) and (pointer:fine){.category:hover{border-color:var(--category-edge)}}
 @media(prefers-reduced-motion:reduce){.category[aria-pressed=true],.category:active,.category[aria-pressed=true]:active{transform:none}}
+
+/* A single emphatic gesture on activation; idle motion resumes afterwards. */
+.category-reacting .category-eyes-open{animation:tap-eye-open 720ms var(--ease) both}
+.category-reacting .category-eyes-closed{animation:tap-eye-closed 720ms var(--ease) both}
+.category-reacting .pupils{animation:tap-eye-look 720ms var(--ease) both}
+.category-reacting .block{animation:tap-block 720ms var(--ease) both}
+.category-reacting .swing-seat{animation:tap-swing 720ms ease-in-out both}
+.category-reacting .knife{animation:tap-knife 720ms var(--ease) both}
+.category-reacting .fork{animation:tap-fork 720ms var(--ease) both}
+@keyframes tap-eye-open{0%,36%,100%{transform:scaleY(1);opacity:1}12%,20%{transform:scaleY(0);opacity:0}}
+@keyframes tap-eye-closed{0%,8%,28%,100%{opacity:0}12%,20%{opacity:1}}
+@keyframes tap-eye-look{0%,100%{transform:translateX(0)}36%,66%{transform:translateX(-12px)}}
+@keyframes tap-block{0%,100%{transform:translateY(0)}30%{transform:translateY(-15px)}65%{transform:translateY(0)}}
+@keyframes tap-swing{0%,100%{transform:rotate(0)}27%{transform:rotate(-12deg)}65%{transform:rotate(12deg)}}
+@keyframes tap-knife{0%,100%{transform:translateY(0)}25%{transform:translateY(-14px)}65%{transform:translateY(0)}}
+@keyframes tap-fork{0%,12%,100%{transform:translateY(0)}43%{transform:translateY(-14px)}80%{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.category-reacting svg *{animation:none!important}}
