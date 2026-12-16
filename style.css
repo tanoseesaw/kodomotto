@@ -311,3 +311,9 @@ body.detail-open{overflow:hidden}
 .detail-section dt{color:#555}.detail-section dd{margin:0;overflow-wrap:anywhere}
 .detail-disclaimer{font-size:12px;color:#666;margin:12px 0}
 @media(prefers-reduced-motion:reduce){.experience-detail[open]{animation:none}}
+
+.detail-links{display:grid;gap:8px}
+.detail-links h3{margin:0}
+.detail-external{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;border:1.5px solid #dedede;border-radius:12px;padding:10px 14px;background:white;color:var(--ink);text-decoration:none;font-size:14px;font-weight:800}
+.detail-external.primary{background:var(--blue);border-color:var(--blue);color:white}
+.detail-links .detail-disclaimer{margin:3px 0}
