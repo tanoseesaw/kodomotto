@@ -151,7 +151,43 @@ if(typeof document!=="undefined"){
    button.classList.remove("category-reacting");tapMotionTimers.delete(button);
   },720));
  }
- categoryButtons.forEach(b=>b.addEventListener("click",()=>{const deselect=category===b.dataset.category;haptic(deselect?"deselect":"select");category=deselect?"":b.dataset.category;render();reactToCategoryTap(b);}));
+ // Physical press begins on contact, then releases once after a short minimum hold.
+ const pressStates=new WeakMap();
+ const heldPointers=new Map();
+ function beginCategoryPress(button){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const previous=pressStates.get(button);
+  if(previous)clearTimeout(previous.timer);
+  pressStates.set(button,{started:performance.now(),timer:null});
+  button.classList.add("category-pressing");
+ }
+ function releaseCategoryPress(button,cancelled=false){
+  const state=pressStates.get(button);
+  if(!state)return;
+  clearTimeout(state.timer);
+  const finish=()=>{if(pressStates.get(button)!==state)return;button.classList.remove("category-pressing");pressStates.delete(button);};
+  const remaining=cancelled?0:Math.max(0,85-(performance.now()-state.started));
+  if(remaining===0)finish();else state.timer=setTimeout(finish,remaining);
+ }
+ categoryButtons.forEach(b=>{
+  b.addEventListener("pointerdown",e=>{
+   if(!e.isPrimary||e.button!==0)return;
+   heldPointers.set(e.pointerId,b);beginCategoryPress(b);
+  });
+  b.addEventListener("click",e=>{
+   if(e.detail===0){beginCategoryPress(b);releaseCategoryPress(b);}
+   const deselect=category===b.dataset.category;
+   haptic(deselect?"deselect":"select");category=deselect?"":b.dataset.category;render();reactToCategoryTap(b);
+  });
+ });
+ function endCategoryPointer(e){
+  const button=heldPointers.get(e.pointerId);
+  if(!button)return;
+  heldPointers.delete(e.pointerId);releaseCategoryPress(button,e.type==="pointercancel");
+ }
+ document.addEventListener("pointerup",endCategoryPointer,true);
+ document.addEventListener("pointercancel",endCategoryPointer,true);
+ window.addEventListener("blur",()=>{heldPointers.clear();categoryButtons.forEach(b=>releaseCategoryPress(b,true));});
  ["age","indoor","stroller"].forEach(id=>$(id).addEventListener("change",render));
  $("reset").addEventListener("click",()=>{haptic("deselect");category="";$("query").value="";$("age").value="";$("indoor").checked=false;$("stroller").checked=false;render();});
  render();
