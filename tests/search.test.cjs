@@ -19,3 +19,5 @@ test('unknown schedule is not assumed to be open',()=>{assert.equal(matchesDate(
 
 
 test("画像は掲載許可と出典が揃った場合のみ利用",()=>{const {approvedImage}=require("../app.js");const sample={url:"https://example.com/p.webp",source_url:"https://example.com/source",permission:"approved",credit:"主催者",license:"掲載許可",alt:"展示"};assert.equal(approvedImage(sample).url,sample.url);assert.equal(approvedImage({...sample,permission:"pending"}),null);assert.equal(approvedImage({...sample,credit:""}),null);assert.equal(approvedImage({...sample,url:"javascript:alert(1)"}),null);assert.equal(approvedImage(null),null);});
+
+test("公式リンクは有効なHTTPS URLのみ",()=>{const {officialLink}=require("../app.js");assert.equal(officialLink("https://example.com/event"),"https://example.com/event");for(const invalid of [null,"","javascript:alert(1)","http://example.com","https://user:pass@example.com","/event"])assert.equal(officialLink(invalid),null);});
