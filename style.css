@@ -106,3 +106,20 @@
 @keyframes tap-knife{0%,100%{transform:translateY(0)}25%{transform:translateY(-14px)}65%{transform:translateY(0)}}
 @keyframes tap-fork{0%,12%,100%{transform:translateY(0)}43%{transform:translateY(-14px)}80%{transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.category-reacting svg *{animation:none!important}}
+
+/* Give even a very quick tap a visible physical press and release.
+   The existing click handler restarts category-reacting on every activation. */
+.category{--press-edge:#dedede}
+.category[aria-pressed=true]{--press-edge:var(--selected-edge)}
+.category.category-reacting:not(:active){
+ transition-property:background,border-color;
+ animation:category-press-pulse 200ms var(--ease) both;
+}
+@keyframes category-press-pulse{
+ 0%{transform:translateY(0);box-shadow:0 5px 0 var(--press-edge)}
+ 25%,50%{transform:translateY(5px);box-shadow:0 0 0 var(--press-edge)}
+ 100%{transform:translateY(0);box-shadow:0 5px 0 var(--press-edge)}
+}
+@media(prefers-reduced-motion:reduce){
+ .category.category-reacting:not(:active){animation:none!important}
+}
