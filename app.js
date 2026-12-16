@@ -89,6 +89,11 @@ function dateChoices(today=tokyoDateKey(),count=30){
  });
 }
 // Only publish an image when the editor has recorded permission and attribution.
+// Official links are editorially verified URLs; never infer a URL from a title.
+function officialLink(value){
+ if(typeof value!=="string"||!value.trim())return null;
+ try{const url=new URL(value);return url.protocol==="https:"&&!url.username&&!url.password?url.href:null;}catch{return null;}
+}
 function approvedImage(image){
  if(!image||image.permission!=="approved")return null;
  if(![image.license,image.credit].every(v=>typeof v==="string"&&v.trim()))return null;
@@ -116,7 +121,7 @@ function playHaptic(kind="select", device=typeof navigator==="undefined"?null:na
  if(!Object.prototype.hasOwnProperty.call(durations,kind))return false;
  try{return device.vibrate(durations[kind])===true;}catch{return false;}
 }
-if(typeof module!=="undefined") module.exports={searchSpots,childPrice,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate,approvedImage};
+if(typeof module!=="undefined") module.exports={searchSpots,childPrice,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate,approvedImage,officialLink};
 if(typeof document!=="undefined"){
  const $=id=>document.getElementById(id);
  // A decorative mascot sleeps after 30 seconds without interaction.
@@ -280,6 +285,20 @@ if(typeof document!=="undefined"){
   }
   section.append(dl);return section;
  }
+ function experienceLinks(s){
+  const section=document.createElement("section");section.className="detail-section detail-links";
+  section.append(detailText("h3","公式情報・予約"));
+  const official=officialLink(s.official_url),booking=officialLink(s.booking_url),source=officialLink(s.source_url);
+  function add(url,label,primary){
+   const a=document.createElement("a");a.className=primary?"detail-external primary":"detail-external";a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.append(detailText("span",label),detailText("span","↗"));a.lastChild.setAttribute("aria-hidden","true");section.append(a);
+  }
+  if(official)add(official,"公式Webサイトを見る",true);
+  if(booking&&booking!==official)add(booking,"公式予約ページを見る",!official);
+  if(source&&source!==official&&source!==booking)add(source,"情報の出典を見る",!official&&!booking);
+  if(!official&&!booking&&!source)section.append(detailText("p","公式Webサイト・予約先：未登録（架空のサンプル）","detail-disclaimer"));
+  if(typeof s.verified_at==="string"&&s.verified_at) section.append(detailText("p","最終確認："+s.verified_at,"detail-disclaimer"));
+  return section;
+ }
  function openExperience(s,age,trigger){
   detailTrigger=trigger;detailContent.replaceChildren();
   const hero=document.createElement("div");hero.className="detail-visual";hero.dataset.category=s.category;
@@ -312,7 +331,7 @@ if(typeof document!=="undefined"){
    detailSection("アクセス",[
     ["エリア",s.area],["住所・最寄り駅","未確認"]
    ]),
-   detailText("p","公式サイト・予約先：架空のサンプルのため未登録","detail-disclaimer")
+   experienceLinks(s)
   );
   detailContent.scrollTop=0;detailDialog.showModal();document.body.classList.add("detail-open");$("detail-close").focus({preventScroll:true});
  }
