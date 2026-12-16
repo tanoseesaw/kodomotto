@@ -107,6 +107,16 @@ function parseDailyWeather(daily){
   return [{date,kind:kind[0],label:kind[1],high:Math.round(temp)}];
  });
 }
+// Only publish an image when the editor has recorded permission and attribution.
+function approvedImage(image){
+ if(!image||image.permission!=="approved")return null;
+ if(![image.license,image.credit].every(v=>typeof v==="string"&&v.trim()))return null;
+ try{
+  const url=new URL(image.url),source=new URL(image.source_url);
+  if(url.protocol!=="https:"||source.protocol!=="https:"||url.username||url.password||source.username||source.password)return null;
+  return {url:url.href,source_url:source.href,credit:image.credit,license:image.license,alt:typeof image.alt==="string"?image.alt:""};
+ }catch{return null;}
+}
 function matchesDate(spot,date){
  if(!date)return true;
  if(Array.isArray(spot.dates))return spot.dates.includes(date);
@@ -125,7 +135,7 @@ function playHaptic(kind="select", device=typeof navigator==="undefined"?null:na
  if(!Object.prototype.hasOwnProperty.call(durations,kind))return false;
  try{return device.vibrate(durations[kind])===true;}catch{return false;}
 }
-if(typeof module!=="undefined") module.exports={searchSpots,childPrice,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate,weatherKind,parseDailyWeather};
+if(typeof module!=="undefined") module.exports={searchSpots,childPrice,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate,weatherKind,parseDailyWeather,approvedImage};
 if(typeof document!=="undefined"){
  const $=id=>document.getElementById(id);
  // A decorative mascot sleeps after 30 seconds without interaction.
@@ -322,6 +332,60 @@ if(typeof document!=="undefined"){
   const label=document.createElement("span");label.textContent=value;
   line.append(glyph,label);return line;
  }
+ // Details are created only when a result is opened. No image request on the list.
+ const detailDialog=$("experience-detail"),detailContent=$("detail-content");
+ let detailTrigger=null;
+ function detailText(tag,text,className){
+  const node=document.createElement(tag);node.textContent=text;if(className)node.className=className;return node;
+ }
+ function detailSection(title,rows){
+  const section=document.createElement("section");section.className="detail-section";
+  section.append(detailText("h3",title));
+  const dl=document.createElement("dl");
+  for(const [label,value] of rows){
+   const row=document.createElement("div");row.append(detailText("dt",label),detailText("dd",value));dl.append(row);
+  }
+  section.append(dl);return section;
+ }
+ function openExperience(s,age,trigger){
+  detailTrigger=trigger;detailContent.replaceChildren();
+  const hero=document.createElement("div");hero.className="detail-visual";hero.dataset.category=s.category;
+  const fallback=document.createElement("div");fallback.className="detail-illustration";
+  const source=categoryIcons.get(s.category);
+  if(source){const svg=source.cloneNode(true);svg.querySelectorAll("[class]").forEach(e=>e.removeAttribute("class"));svg.setAttribute("aria-hidden","true");svg.setAttribute("focusable","false");fallback.append(svg);}
+  fallback.append(detailText("span","カテゴリーイラスト"));hero.append(fallback);
+  const approved=approvedImage(s.image);
+  if(approved){
+   const img=document.createElement("img");img.alt=approved.alt||s.name;img.decoding="async";img.referrerPolicy="no-referrer";img.hidden=true;
+   const credit=detailText("p","画像："+approved.credit+" / "+approved.license,"detail-credit");credit.hidden=true;
+   const sourceLink=document.createElement("a");sourceLink.href=approved.source_url;sourceLink.target="_blank";sourceLink.rel="noopener noreferrer";sourceLink.textContent=" 出典";credit.append(sourceLink);
+   img.addEventListener("load",()=>{img.hidden=false;fallback.hidden=true;credit.hidden=false;},{once:true});
+   img.addEventListener("error",()=>{img.remove();credit.remove();fallback.hidden=false;},{once:true});
+   hero.append(img,credit);img.src=approved.url;
+  }
+  const title=detailText("h2",s.name);title.id="detail-title";
+  detailContent.append(hero,categoryPill(s.category),title,cardDetail("pin",s.area+" / "+s.min+"歳〜"),detailText("p","試作データ：実在する施設・開催情報ではありません。","detail-disclaimer"));
+  const weekday=Array.isArray(s.weekdays)?s.weekdays.map(n=>dayNames[n]).join("・")+"曜日（架空の設定）":"未確認";
+  detailContent.append(
+   detailSection("開催・予約",[
+    ["開催日・曜日",weekday],["営業時間・最終入場","未確認"],["予約の要否","未確認"],["予約開始日時","未確認"],["参加方法","未確認"]
+   ]),
+   detailSection("料金",[
+    ["大人",yen(s.adult)],["子ども",yen(s.child)],["年齢別無料条件",s.freeUnder?s.freeUnder+"歳未満無料（例）":"年齢別無料設定なし"],...(age!==null?[["選択した"+age+"歳の料金",yen(childPrice(s,age))]]:[]),["障害者割引","未確認"],["介助者割引","未確認"]
+   ]),
+   detailSection("こども連れの設備",[
+    ["屋内・屋外",s.indoor?"屋内":"屋外"],["ベビーカー",s.stroller?"利用可（例）":"利用不可（例）"],["おむつ交換台","未確認"],["男性の利用可否","未確認"],["授乳室","未確認"],["おむつ処分","未確認"],["飲食スペース","未確認"],["泣いても大丈夫か","未確認"],["バリアフリー","未確認"]
+   ]),
+   detailSection("アクセス",[
+    ["エリア",s.area],["住所・最寄り駅","未確認"]
+   ]),
+   detailText("p","公式サイト・予約先：架空のサンプルのため未登録","detail-disclaimer")
+  );
+  detailContent.scrollTop=0;detailDialog.showModal();document.body.classList.add("detail-open");$("detail-close").focus({preventScroll:true});
+ }
+ $("detail-close").addEventListener("click",()=>detailDialog.close());
+ detailDialog.addEventListener("click",e=>{if(e.target!==detailDialog)return;const b=detailDialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)detailDialog.close();});
+ detailDialog.addEventListener("close",()=>{document.body.classList.remove("detail-open");detailContent.replaceChildren();if(detailTrigger?.isConnected)detailTrigger.focus({preventScroll:true});detailTrigger=null;});
  function render(){
  const age=$("age").value===""?null:Number($("age").value);
  const filtered=searchSpots(spots,{query:$("query").value,category,age,date:selectedDate,indoor:$("indoor").checked,stroller:$("stroller").checked});
@@ -343,6 +407,7 @@ if(typeof document!=="undefined"){
   cardDetail(s.indoor?"indoor":"outdoor",s.indoor?"屋内":"屋外"),
   cardDetail(s.stroller?"stroller":"noStroller",s.stroller?"ベビーカー可":"ベビーカー不可")
  );
+ const open=document.createElement("button");open.type="button";open.className="card-open";open.setAttribute("aria-label",s.name+"の詳細を見る");open.addEventListener("click",()=>openExperience(s,age,open));article.append(open);
  $("cards").append(article);
  });}
  const jump=()=>{render();$("results").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});};
