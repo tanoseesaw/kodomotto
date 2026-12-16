@@ -255,3 +255,13 @@
 .location-headline .location-select-wrap:focus-within{outline:2px solid var(--blue);outline-offset:2px}
 .location-question{white-space:nowrap}
 @media(max-width:650px){.hero-body{margin-top:0}.location-headline{font-size:clamp(20px,5.9vw,34px)}}
+
+/* A small always-visible daily shelf, with no forced search selection. */
+.today-section .section-head{margin-bottom:6px;align-items:center}
+.today-note{font-size:12px;color:#666;margin-bottom:10px}
+.today-more{border:0;background:none;color:var(--ink);font-size:12px;font-weight:800;padding:7px 0 7px 5px;cursor:pointer;white-space:nowrap}
+.today-more span{font-size:17px;line-height:1}
+.today-cards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(165px,1fr);gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 1px 8px;scroll-padding-inline:1px}
+.today-card{min-width:0;scroll-snap-align:start;align-content:start;gap:6px}
+.today-card h3{font-size:15px;line-height:1.45}
+@media(max-width:650px){.today-cards{grid-auto-columns:clamp(155px,48%,190px)}}
