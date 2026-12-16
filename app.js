@@ -247,8 +247,6 @@ if(typeof document!=="undefined"){
  days.forEach((d,i)=>makeDateButton(d.key,i===0?"今日":String(d.day),dayNames[d.weekday],d.weekday,d.key+" "+dayNames[d.weekday]+"曜日"+(i===0?" 今日":"")));
  function updateDateSelection(){
   dateButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.date===selectedDate)));
-  const d=days.find(d=>d.key===selectedDate)||days[0];
-  $("date-month").textContent=selectedDate?d.month+"月"+d.day+"日":days[0].month+"月〜";
  }
 
  const yen=n=>n===0?"無料":n.toLocaleString("ja-JP")+"円";
