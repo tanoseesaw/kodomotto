@@ -41,3 +41,23 @@
 .search-button{flex:0 0 auto;justify-content:center;gap:6px}
 .search-button .search-icon{flex:0 0 20px;width:20px;height:20px;max-width:none}
 @media(max-width:350px){.search-button{font-size:13px;padding-inline:8px}.search-button .search-icon{flex-basis:18px;width:18px;height:18px}}
+
+/* Category identity: same colors and artwork throughout the site. */
+:root{--green:#58cc02}
+[data-category="みる"]{--category-color:var(--yellow);--category-tint:#fff5c2;--category-edge:#d5ac00;--category-text:var(--ink)}
+[data-category="つくる"]{--category-color:var(--blue);--category-tint:#e9eeff;--category-edge:#2855e8;--category-text:#fff}
+[data-category="あそぶ"]{--category-color:var(--green);--category-tint:#eaf9d9;--category-edge:#3a9600;--category-text:var(--ink)}
+[data-category="あじわう"]{--category-color:var(--pink);--category-tint:#ffebf1;--category-edge:#d63367;--category-text:var(--ink)}
+.category{--card-bg:var(--category-tint);background:var(--card-bg);border-color:var(--category-edge);box-shadow:0 3px 0 var(--category-edge)}
+.category[aria-pressed=true]{--card-bg:var(--category-tint);border-color:var(--category-edge);box-shadow:0 3px 0 var(--category-edge)}
+.category[aria-pressed=true] strong{background:var(--category-color);color:var(--category-text)}
+.category[aria-pressed=true]:active,.category:active{box-shadow:none}
+.pill{display:inline-flex;align-items:center;gap:5px;background:var(--category-color,var(--yellow));color:var(--category-text,var(--ink));padding:3px 9px 3px 4px;line-height:1.3;border-radius:999px;font-size:12px;max-width:100%}
+.pill-icon-wrap{width:25px;height:23px;flex:0 0 25px;border-radius:8px;background:white;display:grid;place-items:center}
+.pill-icon{width:24px;height:22px;animation:none}
+.category-eyes-open{transform-box:fill-box;transform-origin:center;animation:category-blink-open 4.8s infinite}
+.category-eyes-closed{animation:category-blink-closed 4.8s infinite}
+@keyframes category-blink-open{0%,65%,76%,100%{transform:scaleY(1);opacity:1}69%,72%{transform:scaleY(0);opacity:0}}
+@keyframes category-blink-closed{0%,67%,74%,100%{opacity:0}69%,72%{opacity:1}}
+.park-ball{animation:park-ball-bounce 5s var(--ease) infinite}
+@keyframes park-ball-bounce{0%,65%,100%{transform:translateY(0)}75%{transform:translateY(-13px)}86%{transform:translateY(0)}}
