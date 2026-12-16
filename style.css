@@ -59,5 +59,11 @@
 .category-eyes-closed{animation:category-blink-closed 4.8s infinite}
 @keyframes category-blink-open{0%,65%,76%,100%{transform:scaleY(1);opacity:1}69%,72%{transform:scaleY(0);opacity:0}}
 @keyframes category-blink-closed{0%,67%,74%,100%{opacity:0}69%,72%{opacity:1}}
-.park-ball{animation:park-ball-bounce 5s var(--ease) infinite}
-@keyframes park-ball-bounce{0%,65%,100%{transform:translateY(0)}75%{transform:translateY(-13px)}86%{transform:translateY(0)}}
+/* Swing: only the suspended seat and ropes move, with generous clearance. */
+.swing-seat{transform-origin:60px 24px;animation:swing-motion 4.8s ease-in-out infinite}
+@keyframes swing-motion{0%,55%,100%{transform:rotate(0)}65%{transform:rotate(-10deg)}80%{transform:rotate(10deg)}92%{transform:rotate(0)}}
+
+/* The miniature icons sit directly in the soft category-colored tags. */
+.pill{background:var(--category-tint,#fff5c2);color:var(--ink);padding:4px 10px 4px 6px;gap:5px}
+.pill-icon-wrap{background:transparent;border-radius:0}
+.pill[data-category="あそぶ"]{--green:#3a9600}
