@@ -98,6 +98,20 @@ function searchSpots(items, {query="", category="", age=null, indoor=false, stro
  const tokens=query.normalize("NFKC").toLowerCase().trim().split(/\s+/u).filter(Boolean);
  return items.filter(s=>matchesDate(s,date)&&(!category||s.category===category)&&(age===null||age>=s.min)&&(!indoor||s.indoor)&&(!stroller||s.stroller)&&tokens.every(t=>t==="無料"?s.adult===0&&s.child===0:t==="雨の日"?s.indoor:[s.name,s.area,s.tags,s.category].join(" ").normalize("NFKC").toLowerCase().includes(t)));
 }
+// Pick up to three different categories from the day's known sample schedules.
+function todayRecommendations(items,date=tokyoDateKey(),limit=3){
+ const eligible=items.filter(s=>matchesDate(s,date));
+ if(!eligible.length)return [];
+ const offset=Number(date.replaceAll("-",""))%eligible.length;
+ const ordered=eligible.slice(offset).concat(eligible.slice(0,offset));
+ const picked=[],seen=new Set();
+ for(const s of ordered){
+  if(seen.has(s.category))continue;
+  seen.add(s.category);picked.push(s);
+  if(picked.length>=limit)return picked;
+ }
+ return picked.concat(ordered.filter(s=>!picked.includes(s))).slice(0,limit);
+}
 function childPrice(s, age){return age!==null && age<s.freeUnder?0:s.child;}
 // Short, optional haptics. Unsupported or blocked devices fail silently.
 function playHaptic(kind="select", device=typeof navigator==="undefined"?null:navigator, enabled=true){
@@ -106,7 +120,7 @@ function playHaptic(kind="select", device=typeof navigator==="undefined"?null:na
  if(!Object.prototype.hasOwnProperty.call(durations,kind))return false;
  try{return device.vibrate(durations[kind])===true;}catch{return false;}
 }
-if(typeof module!=="undefined") module.exports={searchSpots,childPrice,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate};
+if(typeof module!=="undefined") module.exports={searchSpots,childPrice,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate,todayRecommendations};
 if(typeof document!=="undefined"){
  const $=id=>document.getElementById(id);
  // A decorative mascot sleeps after 30 seconds without interaction.
@@ -286,6 +300,23 @@ if(typeof document!=="undefined"){
  );
  $("cards").append(article);
  });}
+ // Default recommendations are a separate compact shelf; searching does not move it.
+ function renderTodayRecommendations(){
+  const list=$("today-cards");
+  const recommended=todayRecommendations(spots,days[0].key);
+  list.replaceChildren();
+  for(const s of recommended){
+   const article=document.createElement("article");article.className="card today-card";
+   const heading=document.createElement("h3");heading.textContent=s.name;
+   article.append(categoryPill(s.category),heading,cardDetail("pin",s.area+" / "+s.min+"歳〜"),cardDetail("adult","大人 "+yen(s.adult)),cardDetail("child","子ども "+yen(s.child)));
+   list.append(article);
+  }
+  if(!recommended.length){const empty=document.createElement("p");empty.textContent="今日の開催予定はまだありません。";list.append(empty);}
+ }
+ renderTodayRecommendations();
+ $("today-more").addEventListener("click",()=>{
+  selectedDate=days[0].key;setSearchMode(1);dateStrip.scrollLeft=0;haptic("confirm");jump();
+ });
  const jump=()=>{render();$("results").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});};
  $("search").addEventListener("submit",e=>{e.preventDefault();haptic("confirm");jump();});
  document.querySelectorAll("[data-query]").forEach(b=>b.addEventListener("click",()=>{haptic("select");$("query").value=b.dataset.query;jump();}));
