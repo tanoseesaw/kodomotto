@@ -235,3 +235,7 @@
 .location-select-wrap{position:relative;display:inline-flex;align-items:center}
 .location-select-wrap select{appearance:none;-webkit-appearance:none;cursor:pointer;border:0;background:transparent;color:var(--ink);font:inherit;padding:7px 23px 7px 3px;min-height:36px;border-radius:6px}
 .location-chevron{position:absolute;right:4px;width:14px;height:14px;pointer-events:none}
+
+/* Tokyo's simplified prefecture silhouette, CC0: https://github.com/lalamalink/japan-map-svg */
+.location-select-wrap select{padding-right:55px}
+.location-prefecture{position:absolute;right:24px;width:26px;height:15px;color:#288b00;pointer-events:none}
