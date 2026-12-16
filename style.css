@@ -191,3 +191,14 @@
  }
 }
 @media(prefers-reduced-motion:reduce){.hero-mascot .mascot-body,.hero-mascot .mascot-eyes{animation:none!important}}
+
+/* Once every 40 seconds, roll gently in place, then stay still.
+   Separate from the body contour so the familiar expression rolls with it. */
+.hero-mascot{transform-origin:50% 50%;animation:mascot-rare-roll 40s linear infinite}
+@keyframes mascot-rare-roll{
+ 0%,80%{transform:rotate(0deg)}
+ 80.7%{transform:rotate(-6deg);animation-timing-function:cubic-bezier(.4,0,.2,1)}
+ 84%{transform:rotate(360deg)}
+ 100%{transform:rotate(360deg)}
+}
+@media(prefers-reduced-motion:reduce){.hero-mascot{animation:none!important;transform:none}}
