@@ -228,11 +228,3 @@
 }
 @media(prefers-reduced-motion:reduce){.hero-mascot.is-rolling{animation:none!important;transform:none}}
 
-/* Three soft white dream bubbles appear only during sleep. */
-.hero-mascot .mascot-dream-bubbles{opacity:0;pointer-events:none;transition:opacity .25s ease}
-.hero-mascot.is-sleeping .mascot-dream-bubbles{opacity:1;animation:mascot-dream-drift 5s ease-in-out infinite}
-@keyframes mascot-dream-drift{
- 0%,100%{transform:translateY(0);opacity:1}
- 50%{transform:translateY(-3px);opacity:.8}
-}
-@media(prefers-reduced-motion:reduce){.hero-mascot.is-sleeping .mascot-dream-bubbles{animation:none!important;opacity:1}}
