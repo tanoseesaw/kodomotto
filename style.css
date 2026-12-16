@@ -239,3 +239,9 @@
 /* Tokyo's simplified prefecture silhouette, CC0: https://github.com/lalamalink/japan-map-svg */
 .location-select-wrap select{padding-right:55px}
 .location-prefecture{position:absolute;right:24px;width:26px;height:15px;color:#288b00;pointer-events:none}
+
+/* Compact pictograms for result-card facts. */
+.card .card-detail{display:flex;align-items:flex-start;gap:6px;line-height:1.55;min-width:0}
+.card-detail-icon{display:flex;align-items:center;justify-content:center;flex:0 0 15px;width:15px;height:20px;color:#171717}
+.card-detail-icon svg{width:15px;height:15px;overflow:visible}
+.card-detail>span:last-child{min-width:0;overflow-wrap:anywhere}
