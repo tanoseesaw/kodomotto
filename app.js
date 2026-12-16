@@ -136,7 +136,6 @@ if(typeof document!=="undefined"){
  menu.addEventListener("click",()=>{nav.hidden=!nav.hidden;menu.setAttribute("aria-expanded",String(!nav.hidden));});
  nav.addEventListener("click",e=>{if(e.target.closest("a")){nav.hidden=true;menu.setAttribute("aria-expanded","false");}});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!nav.hidden){nav.hidden=true;menu.setAttribute("aria-expanded","false");menu.focus();}});
- $("hero-faces").append(...Array.from(document.querySelectorAll(".brand .face"),el=>el.cloneNode(true)));
  for(let i=0;i<=18;i++){const opt=document.createElement("option");opt.value=String(i);opt.textContent=i+"歳";$("age").append(opt);}
  let category="",selectedDate="";
  const modeTabs=[$("mode-category"),$("mode-date")];
