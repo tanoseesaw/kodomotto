@@ -76,6 +76,24 @@ const spots = [
 // Sample operating days only; these are not real schedules or availability.
 const sampleWeekdays=[[0,1,2,3,4,5,6],[0,3,6],[0,1,2,3,4,5,6],[0,1,2,3,4,5,6],[0,6],[0,6]];
 spots.forEach((s,i)=>{s.weekdays=sampleWeekdays[i];});
+const guideMoods=[
+ {key:"park",label:"公園でのんびり",setting:"outdoor"},
+ {key:"indoor_play",label:"室内遊び場でガッツリ",setting:"indoor"},
+ {key:"planetarium",label:"プラネタリウム",setting:"indoor"},
+ {key:"amusement",label:"遊園地",setting:"outdoor"},
+ {key:"aquarium",label:"水族館",setting:"indoor"}
+];
+function guideChoices(setting){return guideMoods.filter(m=>!setting||m.setting===setting);}
+function matchesGuide(s,setting,mood){return (!setting||(setting==="indoor"?s.indoor===true:s.indoor===false))&&(!mood||s.mood===mood);}
+spots[2].mood="park";
+// Additional fictional examples. Dates deliberately unknown.
+spots.push(
+ {name:"室内で思いきりあそぼう（例）",category:"あそぶ",area:"東京",tags:"室内遊び場",min:0,indoor:true,stroller:true,adult:800,child:1000,freeUnder:0,mood:"indoor_play"},
+ {name:"星空を楽しむプラネタリウム（例）",category:"みる・きく",area:"東京",tags:"プラネタリウム 星空",min:0,indoor:true,stroller:false,adult:800,child:400,freeUnder:0,mood:"planetarium"},
+ {name:"親子で楽しむ遊園地（例）",category:"あそぶ",area:"東京",tags:"遊園地 乗り物",min:0,indoor:false,stroller:true,adult:1000,child:600,freeUnder:0,mood:"amusement"},
+ {name:"水族館で海の生き物をみよう（例）",category:"みる・きく",area:"東京",tags:"水族館 魚",min:0,indoor:true,stroller:true,adult:1200,child:600,freeUnder:0,mood:"aquarium"}
+);
+
 function tokyoDateKey(now=new Date()){
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);
  const value=type=>parts.find(p=>p.type===type).value;
@@ -114,9 +132,9 @@ function matchesDate(spot,date){
  if(!Array.isArray(spot.weekdays))return false;
  return spot.weekdays.includes(new Date(date+"T00:00:00Z").getUTCDay());
 }
-function searchSpots(items, {query="", category="", age=null, indoor=false, stroller=false,date=""}={}) {
+function searchSpots(items, {query="", category="", age=null, indoor=false, stroller=false,date="",setting="",mood=""}={}) {
  const tokens=query.normalize("NFKC").toLowerCase().trim().split(/\s+/u).filter(Boolean);
- return items.filter(s=>matchesDate(s,date)&&(!category||s.category===category)&&(age===null||age>=s.min)&&(!indoor||s.indoor)&&(!stroller||s.stroller)&&tokens.every(t=>t==="無料"?s.adult===0&&s.child===0:t==="雨の日"?s.indoor:[s.name,s.area,s.tags,s.category].join(" ").normalize("NFKC").toLowerCase().includes(t)));
+ return items.filter(s=>matchesGuide(s,setting,mood)&&matchesDate(s,date)&&(!category||s.category===category)&&(age===null||age>=s.min)&&(!indoor||s.indoor)&&(!stroller||s.stroller)&&tokens.every(t=>t==="無料"?s.adult===0&&s.child===0:t==="雨の日"?s.indoor:[s.name,s.area,s.tags,s.category].join(" ").normalize("NFKC").toLowerCase().includes(t)));
 }
 function childPrice(s, age){return age!==null && age<s.freeUnder?0:s.child;}
 // Short, optional haptics. Unsupported or blocked devices fail silently.
@@ -126,7 +144,7 @@ function playHaptic(kind="select", device=typeof navigator==="undefined"?null:na
  if(!Object.prototype.hasOwnProperty.call(durations,kind))return false;
  try{return device.vibrate(durations[kind])===true;}catch{return false;}
 }
-if(typeof module!=="undefined") module.exports={searchSpots,childPrice,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate,approvedImage,officialLink,facilityStatus};
+if(typeof module!=="undefined") module.exports={searchSpots,childPrice,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate,approvedImage,officialLink,facilityStatus,guideChoices,matchesGuide};
 if(typeof document!=="undefined"){
  const $=id=>document.getElementById(id);
  // A decorative mascot sleeps after 30 seconds without interaction.
@@ -210,7 +228,7 @@ if(typeof document!=="undefined"){
  nav.addEventListener("click",e=>{if(e.target.closest("a")){nav.hidden=true;menu.setAttribute("aria-expanded","false");}});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!nav.hidden){nav.hidden=true;menu.setAttribute("aria-expanded","false");menu.focus();}});
  for(let i=0;i<=18;i++){const opt=document.createElement("option");opt.value=String(i);opt.textContent=i+"歳";$("age").append(opt);}
- let category="",selectedDate="";
+ let category="",selectedDate="",guideSetting="",guideMood="",guideDraft="",guideStep=0;
  function updateConditionSummary(){
   const summary=$("active-search-conditions");summary.replaceChildren();
   const add=(label,clear)=>{
@@ -219,7 +237,9 @@ if(typeof document!=="undefined"){
   };
   if(category)add(category,()=>{category="";});
   if(selectedDate){const d=days.find(d=>d.key===selectedDate);if(d)add(d.month+"月"+d.day+"日",()=>{selectedDate="";});}
-  summary.hidden=!category&&!selectedDate;
+  if(guideSetting)add(guideSetting==="indoor"?"屋内":"屋外",()=>{guideSetting="";if(guideStep===2)renderGuide();});
+  if(guideMood)add(guideMoods.find(m=>m.key===guideMood).label,()=>{guideMood="";if(guideStep===2)renderGuide();});
+  summary.hidden=!category&&!selectedDate&&!guideSetting&&!guideMood;
  }
  const days=dateChoices();
  const dateStrip=$("date-scroll");
@@ -369,7 +389,7 @@ if(typeof document!=="undefined"){
  detailDialog.addEventListener("close",()=>{document.body.classList.remove("detail-open");detailContent.replaceChildren();if(detailTrigger?.isConnected)detailTrigger.focus({preventScroll:true});detailTrigger=null;});
  function render(){
  const age=$("age").value===""?null:Number($("age").value);
- const filtered=searchSpots(spots,{query:$("query").value,category,age,date:selectedDate,indoor:$("indoor").checked,stroller:$("stroller").checked});
+ const filtered=searchSpots(spots,{query:$("query").value,category,age,date:selectedDate,indoor:$("indoor").checked,stroller:$("stroller").checked,setting:guideSetting,mood:guideMood});
  updateDateSelection();
  updateConditionSummary();
  categoryButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.category===category)));
@@ -392,8 +412,27 @@ if(typeof document!=="undefined"){
  $("cards").append(article);
  });}
  const jump=()=>{render();$("results").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});};
- $("search").addEventListener("submit",e=>{e.preventDefault();haptic("confirm");jump();});
- document.querySelectorAll("[data-query]").forEach(b=>b.addEventListener("click",()=>{haptic("select");$("query").value=b.dataset.query;jump();}));
+
+ function renderGuide(focus=false){
+  const q=$("guide-question"),opts=$("guide-options");opts.replaceChildren();
+  $("guide-step").textContent=guideStep===2?"":(guideStep+1)+" / 2";
+  $("guide-reset").hidden=guideStep===0;$("guide-back").hidden=guideStep!==1;$("guide-skip").hidden=guideStep===2;
+  q.textContent=guideStep===0?"どこ行く？":guideStep===1?"どんな気分？":"こんな体験はどう？";
+  opts.classList.toggle("guide-first",guideStep===0);
+  function add(label,action){const b=document.createElement("button");b.type="button";b.className="guide-choice";b.textContent=label;b.addEventListener("click",()=>{haptic("select");action();});opts.append(b);}
+  if(guideStep===0){for(const [key,label] of [["outdoor","屋外"],["indoor","屋内"]])add(label,()=>{guideDraft=key;guideStep=1;renderGuide(true);});}
+  else if(guideStep===1){for(const m of guideChoices(guideDraft))add(m.label,()=>finishGuide(m.key));}
+  else{const recap=document.createElement("p");recap.className="guide-recap";recap.textContent=[guideSetting==="indoor"?"屋内":guideSetting==="outdoor"?"屋外":"",guideMoods.find(m=>m.key===guideMood)?.label||""].filter(Boolean).join("・")||"条件なし";opts.append(recap);add("体験をみる",jump);}
+  if(focus)q.focus({preventScroll:true});
+ }
+ function finishGuide(mood){guideSetting=guideDraft;guideMood=mood;guideStep=2;category="";$("query").value="";$("indoor").checked=false;renderGuide();jump();}
+ function resetGuide(){guideSetting="";guideMood="";guideDraft="";guideStep=0;renderGuide();}
+ $("guide-reset").addEventListener("click",()=>{resetGuide();render();$("guide-question").focus({preventScroll:true});});
+ $("guide-back").addEventListener("click",()=>{guideStep=0;renderGuide(true);});
+ $("guide-skip").addEventListener("click",()=>{haptic("select");if(guideStep===0){guideDraft="";guideStep=1;renderGuide(true);}else if(guideStep===1)finishGuide("");});
+ renderGuide();
+ $("search").addEventListener("submit",e=>{e.preventDefault();resetGuide();haptic("confirm");jump();});
+ document.querySelectorAll("[data-query]").forEach(b=>b.addEventListener("click",()=>{resetGuide();haptic("select");$("query").value=b.dataset.query;jump();}));
  // Replay a short, stronger icon gesture on every activation, including deselection.
  const tapMotionTimers=new WeakMap();
  function reactToCategoryTap(button){
@@ -443,7 +482,8 @@ if(typeof document!=="undefined"){
  document.addEventListener("pointerup",endCategoryPointer,true);
  document.addEventListener("pointercancel",endCategoryPointer,true);
  window.addEventListener("blur",()=>{heldPointers.clear();categoryButtons.forEach(b=>releaseCategoryPress(b,true));});
- ["age","indoor","stroller"].forEach(id=>$(id).addEventListener("change",render));
- $("reset").addEventListener("click",()=>{haptic("deselect");category="";selectedDate="";dateStrip.scrollLeft=0;$("query").value="";$("age").value="";$("indoor").checked=false;$("stroller").checked=false;render();});
+ ["age","stroller"].forEach(id=>$(id).addEventListener("change",render));
+ $("indoor").addEventListener("change",()=>{if($("indoor").checked&&guideSetting==="outdoor"){guideSetting="";guideMood="";if(guideStep===2)renderGuide();}render();});
+ $("reset").addEventListener("click",()=>{haptic("deselect");category="";selectedDate="";resetGuide();dateStrip.scrollLeft=0;$("query").value="";$("age").value="";$("indoor").checked=false;$("stroller").checked=false;render();});
  render();
 }
