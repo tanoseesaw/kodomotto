@@ -135,6 +135,21 @@ if(typeof document!=="undefined"){
    }
   });
   idleTimer=setTimeout(checkMascotIdle,idleMs);
+  const rollButton=$("mascot-roll");
+  if(rollButton){
+   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+   const syncMotion=()=>{rollButton.disabled=reduced.matches;if(reduced.matches)heroMascot.classList.remove("is-rolling");};
+   syncMotion();
+   reduced.addEventListener("change",syncMotion);
+   rollButton.addEventListener("click",()=>{
+    wakeMascot();
+    if(reduced.matches||heroMascot.classList.contains("is-rolling"))return;
+    heroMascot.classList.add("is-rolling");
+   });
+   heroMascot.addEventListener("animationend",e=>{
+    if(e.target===heroMascot&&e.animationName==="mascot-manual-roll")heroMascot.classList.remove("is-rolling");
+   });
+  }
  }
 
  const hapticPreference="kodomotto:haptics";
