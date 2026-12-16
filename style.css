@@ -214,19 +214,32 @@
 }
 @media(prefers-reduced-motion:reduce){.hero-mascot.is-sleeping{animation:none!important;transform:none}}
 
-/* Small optional roll control, separate from search and category buttons. */
+/* The character itself is the only play control. No layout movement on tap. */
 .hero-faces{align-items:center}
-.mascot-roll-button{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:11px;border:0;border-radius:50%;background:transparent;color:var(--ink);touch-action:manipulation}
-.mascot-roll-button svg{width:22px;height:22px}
-.mascot-roll-button:active{transform:scale(.94)}
-.mascot-roll-button:disabled{opacity:.3;cursor:default}
-.hero-mascot.is-rolling{animation:mascot-manual-roll 1.6s linear both}
+.mascot-touch{display:grid;place-items:center;padding:0;border:0;background:transparent;flex:none;min-width:44px;min-height:44px;border-radius:12px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mascot-touch:active{transform:none}
+.mascot-touch:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.hero-mascot[data-gesture="squash"]{transform-origin:50% 86%;animation:mascot-tap-squash .52s both}
+.hero-mascot[data-gesture="jelly"]{transform-origin:50% 60%;animation:mascot-tap-jelly .72s both}
+.hero-mascot[data-gesture="roll"]{transform-origin:50% 50%;animation:mascot-manual-roll 1.3s linear both}
+@keyframes mascot-tap-squash{
+ 0%{transform:scale(1);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+ 30%{transform:scale(1.18,.72);animation-timing-function:cubic-bezier(.25,1,.5,1)}
+ 100%{transform:scale(1)}
+}
+@keyframes mascot-tap-jelly{
+ 0%{transform:scale(1);animation-timing-function:ease-out}
+ 25%{transform:scale(.87,1.13);animation-timing-function:ease-in-out}
+ 55%{transform:scale(1.075,.95);animation-timing-function:ease-out}
+ 100%{transform:scale(1)}
+}
 @keyframes mascot-manual-roll{
  0%{transform:rotate(0deg)}
  17.5%{transform:rotate(-6deg);animation-timing-function:cubic-bezier(.4,0,.2,1)}
  100%{transform:rotate(360deg)}
 }
-@media(prefers-reduced-motion:reduce){.hero-mascot.is-rolling{animation:none!important;transform:none}}
+@media(prefers-reduced-motion:reduce){.hero-mascot[data-gesture]{animation:none!important;transform:none}}
+
 
 
 /* Region selector: Tokyo is the only supported region in this prototype. */
