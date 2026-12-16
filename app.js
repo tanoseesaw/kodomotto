@@ -413,15 +413,25 @@ if(typeof document!=="undefined"){
  });}
  const jump=()=>{render();$("results").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});};
 
+ const guideArt={
+  outdoor:'<circle cx="62" cy="18" r="12" fill="#ffd000"/><path d="M5 66 29 25 53 66Z" fill="#58cc02"/><path d="M36 66 56 39 77 66Z" fill="#3a9600"/>',
+  indoor:'<path d="M7 32 42 6 77 32Z" fill="#2855e8"/><rect x="14" y="35" width="56" height="32" rx="4" fill="#91aaff"/><rect x="35" y="45" width="14" height="22" rx="2" fill="#2855e8"/>',
+  park:'<rect x="19" y="38" width="7" height="25" rx="2" fill="#171717"/><circle cx="22" cy="27" r="20" fill="#58cc02"/><rect x="44" y="40" width="33" height="8" rx="3" fill="#ffd000"/><path d="M49 48v13m23-13v13" stroke="#171717" stroke-width="4" stroke-linecap="round"/>',
+  indoor_play:'<rect x="8" y="35" width="30" height="30" rx="5" fill="#2855e8"/><circle cx="61" cy="50" r="15" fill="#ff4f85"/><path d="M19 30 42 5 65 30Z" fill="#ffd000"/>',
+  planetarium:'<circle cx="42" cy="36" r="30" fill="#2855e8"/><path d="M39 13 43 24 55 25 46 32 49 44 39 37 29 44 32 32 23 25 35 24Z" fill="#ffd000"/><circle cx="59" cy="47" r="4" fill="white"/><circle cx="20" cy="45" r="2.5" fill="white"/>',
+  amusement:'<circle cx="42" cy="32" r="24" fill="none" stroke="#ff4f85" stroke-width="5"/><path d="M42 8v48M18 32h48M25 15l34 34M25 49l34-34M42 32 28 68h28Z" fill="none" stroke="#171717" stroke-width="3" stroke-linejoin="round"/><circle cx="42" cy="32" r="7" fill="#ffd000"/>',
+  aquarium:'<path d="M8 35C25 8 51 13 64 34L80 20V51L64 37C48 59 25 60 8 35Z" fill="#2855e8"/><circle cx="26" cy="33" r="4" fill="#171717"/><circle cx="71" cy="10" r="4" fill="#91aaff"/>'
+ };
  function renderGuide(focus=false){
   const q=$("guide-question"),opts=$("guide-options");opts.replaceChildren();
-  $("guide-step").textContent=guideStep===2?"":(guideStep+1)+" / 2";
+  $("guide-step").replaceChildren();$("guide-step").hidden=guideStep===2;
+  if(guideStep<2){$("guide-step").setAttribute("aria-label",(guideStep+1)+"問目、全2問");for(let i=0;i<2;i++){const dot=document.createElement("span");dot.className="guide-progress-dot";dot.classList.toggle("is-current",i===guideStep);dot.classList.toggle("is-done",i<guideStep);dot.setAttribute("aria-hidden","true");$("guide-step").append(dot);}}
   $("guide-reset").hidden=guideStep===0;$("guide-back").hidden=guideStep!==1;$("guide-skip").hidden=guideStep===2;
   q.textContent=guideStep===0?"どこ行く？":guideStep===1?"どんな気分？":"こんな体験はどう？";
-  opts.classList.toggle("guide-first",guideStep===0);
-  function add(label,action){const b=document.createElement("button");b.type="button";b.className="guide-choice";b.textContent=label;b.addEventListener("click",()=>{haptic("select");action();});opts.append(b);}
-  if(guideStep===0){for(const [key,label] of [["outdoor","屋外"],["indoor","屋内"]])add(label,()=>{guideDraft=key;guideStep=1;renderGuide(true);});}
-  else if(guideStep===1){for(const m of guideChoices(guideDraft))add(m.label,()=>finishGuide(m.key));}
+  opts.classList.toggle("guide-first",guideStep===0);opts.classList.toggle("guide-moods",guideStep===1);opts.classList.toggle("guide-complete",guideStep===2);
+  function add(label,action,art){const b=document.createElement("button");b.type="button";b.className="guide-choice";if(art&&guideArt[art]){const picture=document.createElement("span");picture.className="guide-art";picture.setAttribute("aria-hidden","true");picture.innerHTML='<svg viewBox="0 0 84 72" width="84" height="72" focusable="false">'+guideArt[art]+'</svg>';b.append(picture);}const text=document.createElement("span");text.className="guide-label";text.textContent=label;b.append(text);b.addEventListener("click",()=>{haptic("select");action();});opts.append(b);}
+  if(guideStep===0){for(const [key,label] of [["outdoor","屋外"],["indoor","屋内"]])add(label,()=>{guideDraft=key;guideStep=1;renderGuide(true);},key);}
+  else if(guideStep===1){for(const m of guideChoices(guideDraft))add(m.label,()=>finishGuide(m.key),m.key);}
   else{const recap=document.createElement("p");recap.className="guide-recap";recap.textContent=[guideSetting==="indoor"?"屋内":guideSetting==="outdoor"?"屋外":"",guideMoods.find(m=>m.key===guideMood)?.label||""].filter(Boolean).join("・")||"条件なし";opts.append(recap);add("体験をみる",jump);}
   if(focus)q.focus({preventScroll:true});
  }
