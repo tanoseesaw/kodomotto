@@ -245,3 +245,17 @@
 .card-detail-icon{display:flex;align-items:center;justify-content:center;flex:0 0 15px;width:15px;height:20px;color:#171717}
 .card-detail-icon svg{display:block;flex:none;width:15px;height:15px;aspect-ratio:1/1;max-width:none;overflow:hidden}
 .card-detail>span:last-child{min-width:0;overflow-wrap:anywhere}
+
+/* Put the region chooser in the question, with no duplicate line above. */
+.hero-body{margin-top:0}
+.location-headline{display:flex;flex-wrap:wrap;align-items:center;column-gap:.12em;row-gap:.15em;font-size:clamp(21px,6vw,42px);line-height:1.3;letter-spacing:-.07em}
+.location-headline .location{display:inline-flex;align-items:center;gap:.12em;font-size:inherit;font-weight:inherit;line-height:inherit;white-space:nowrap}
+.location-headline .location-pin{width:.82em;height:.82em;flex:none}
+.location-headline .location-select-wrap{display:inline-flex;align-items:center;gap:.12em;min-height:44px;padding:0 .06em;border-radius:5px;position:relative;white-space:nowrap}
+.location-headline .location-name{display:block}
+.location-headline .location-select-wrap select{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;padding:0;cursor:pointer;font-size:16px}
+.location-headline .location-prefecture{position:static;width:.85em;height:.45em;flex:none}
+.location-headline .location-chevron{position:static;width:.48em;height:.48em;flex:none}
+.location-headline .location-select-wrap:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.location-question{white-space:nowrap}
+@media(max-width:650px){.hero-body{margin-top:0}.location-headline{font-size:clamp(20px,5.9vw,34px)}}
