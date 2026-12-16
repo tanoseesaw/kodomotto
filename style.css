@@ -30,3 +30,8 @@
 .category[aria-pressed=true]{--card-bg:#fff4b8;border-color:#d5ac00;box-shadow:0 3px 0 #d5ac00;background:var(--card-bg)}
 .category[aria-pressed=true] strong{background:transparent}
 .category[aria-pressed=true]:active{box-shadow:none}
+
+/* The optional haptic preference is shown only on supported devices. */
+.footer{flex-wrap:wrap;align-items:center;gap:8px 16px}
+.haptics-setting{display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+.haptics-setting input{width:18px;height:18px;accent-color:var(--ink)}
