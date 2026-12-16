@@ -79,15 +79,16 @@
 [data-category="つくる"]{--category-selected:#dce6ff;--selected-edge:#7893f2}
 [data-category="あそぶ"]{--category-selected:#dff5ca;--selected-edge:#77b83a}
 [data-category="あじわう"]{--category-selected:#ffdce8;--selected-edge:#eb78a1}
-.category{position:relative;--card-bg:white;background:white;border:2px solid #dedede;border-radius:18px;box-shadow:0 5px 0 #dedede;transform:translateY(0);transition:background var(--ui-duration) var(--ease),border-color var(--ui-duration) var(--ease),box-shadow var(--press-duration) var(--ease),transform var(--press-duration) var(--ease)}
+.category{position:relative;--card-bg:white;--press-edge:#dedede;--press-depth:0px;--press-thickness:5px;background:white;border:2px solid #dedede;border-radius:18px;box-shadow:0 var(--press-thickness) 0 var(--press-edge);transform:translateY(var(--press-depth));transition:background var(--ui-duration) var(--ease),border-color var(--ui-duration) var(--ease),box-shadow 100ms ease-out,transform 100ms ease-out}
 .category strong,.category[aria-pressed=true] strong{background:transparent;color:var(--ink);border-radius:0}
 .category small{color:#555}
-.category[aria-pressed=true]{--card-bg:var(--category-selected);background:var(--card-bg);border-color:var(--selected-edge);box-shadow:0 5px 0 var(--selected-edge);transform:translateY(0)}
-.category:active,.category[aria-pressed=true]:active{transform:translateY(5px);box-shadow:none;background:var(--category-selected);border-color:var(--selected-edge)}
+.category[aria-pressed=true]{--card-bg:var(--category-selected);--press-edge:var(--selected-edge);background:var(--card-bg);border-color:var(--selected-edge);box-shadow:0 var(--press-thickness) 0 var(--press-edge);transform:translateY(var(--press-depth))}
+.category:active,.category[aria-pressed=true]:active{transform:translateY(var(--press-depth));box-shadow:0 var(--press-thickness) 0 var(--press-edge);background:var(--category-selected);border-color:var(--selected-edge)}
+.category.category-pressing{--press-depth:5px;--press-thickness:0px;transition-duration:220ms,220ms,55ms,55ms}
 .category::after{content:"";position:absolute;top:8px;right:8px;width:19px;height:19px;border-radius:50%;background:var(--category-edge);opacity:0;pointer-events:none}
 .category::before{content:"";position:absolute;z-index:1;top:12px;right:14px;width:5px;height:9px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg);opacity:0;pointer-events:none}
 .category[aria-pressed=true]::after,.category[aria-pressed=true]::before{opacity:1}
-@media(hover:hover) and (pointer:fine){.category:not([aria-pressed=true]):hover{border-color:#bcbcbc;box-shadow:0 5px 0 #bcbcbc}.category:active,.category[aria-pressed=true]:active{box-shadow:none;border-color:var(--selected-edge)}}
+@media(hover:hover) and (pointer:fine){.category:not([aria-pressed=true]):hover{border-color:#bcbcbc;--press-edge:#bcbcbc}.category:active,.category[aria-pressed=true]:active{border-color:var(--selected-edge)}}
 @media(prefers-reduced-motion:reduce){.category[aria-pressed=true],.category:active,.category[aria-pressed=true]:active{transform:none}}
 
 /* A single emphatic gesture on activation; idle motion resumes afterwards. */
@@ -106,3 +107,7 @@
 @keyframes tap-knife{0%,100%{transform:translateY(0)}25%{transform:translateY(-14px)}65%{transform:translateY(0)}}
 @keyframes tap-fork{0%,12%,100%{transform:translateY(0)}43%{transform:translateY(-14px)}80%{transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.category-reacting svg *{animation:none!important}}
+
+
+/* Pointer and keyboard presses share one transition, never a second click bounce. */
+@media(prefers-reduced-motion:reduce){.category.category-pressing{--press-depth:0px;--press-thickness:5px;transform:none}}
