@@ -27,3 +27,5 @@ test("設備の三値状態",()=>{const {facilityStatus}=require("../app.js");fo
 test("非対応設備は横線で表示",()=>{const {facilityStatus}=require("../app.js");assert.equal(facilityStatus(false).label,"─");assert.equal(facilityStatus("unknown").label,"未確認");});
 
 test("利用可能な設備は丸で表示",()=>{const {facilityStatus}=require("../app.js");assert.equal(facilityStatus(true).label,"〇");assert.equal(facilityStatus("yes").label,"〇");});
+
+test("質問形式の屋内外と気分で絞り込み",()=>{const {guideChoices}=require("../app.js");assert.equal(guideChoices("").length,5);assert.equal(guideChoices("indoor").length,3);assert.equal(guideChoices("outdoor").length,2);assert.equal(searchSpots(spots,{setting:"indoor",mood:"aquarium"}).length,1);assert.equal(searchSpots(spots,{setting:"outdoor",mood:"aquarium"}).length,0);assert.equal(searchSpots(spots,{setting:"indoor",mood:"aquarium",date:"2026-12-16"}).length,0);});
