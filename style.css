@@ -1,4 +1,4 @@
-:root{--ink:#171717;--yellow:#ffd000;--blue:#2855e8;--pink:#ff4f85;--ease:cubic-bezier(.25,1,.5,1);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;color:var(--ink);background:white;line-height:1.6}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1266a0;outline-offset:3px}svg{display:block;max-width:100%}[hidden]{display:none!important}.wrap{max-width:1100px;margin:auto;padding-inline:clamp(16px,4vw,42px)}.header{height:88px;display:flex;align-items:center;justify-content:space-between;position:relative;gap:12px}.brand{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit}.faces{display:flex;gap:4px;flex-shrink:0}.face{width:clamp(33px,5vw,50px);aspect-ratio:1;flex-shrink:0}.brand strong,.brand small{display:block;white-space:nowrap;line-height:1.1}.brand strong{font-size:clamp(20px,3vw,29px);font-weight:900;letter-spacing:-.06em}.brand small{font-size:10px;letter-spacing:.16em;font-weight:800;margin-top:5px}.eyes{fill:var(--ink);transform-origin:50% 46%;animation:blink 6.2s infinite}.motto .eyes{animation-delay:2.4s}.mouth{stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;fill:none}#menu{background:white;border:0;padding:10px}nav{position:absolute;right:16px;top:75px;z-index:5;padding:15px;background:white;border:2px solid;border-radius:10px;display:grid;gap:10px}nav a{color:inherit;font-weight:bold;text-decoration:none}.hero{background:var(--yellow);border-radius:22px;padding:clamp(18px,4vw,44px)}.location{font-weight:800;font-size:13px}.hero-body{display:grid;grid-template-columns:minmax(80px,148px) minmax(0,1fr);gap:28px;align-items:center;margin:24px 0 14px}.hero-faces{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}.hero-faces .face{width:clamp(58px,8vw,85px);animation:arrive .5s var(--ease) both}.hero-faces .motto{animation-delay:.09s}.bubble{background:white;border:2px solid;border-radius:18px;padding:clamp(14px,3vw,25px);position:relative;min-width:0}.bubble:before{content:"";position:absolute;left:-11px;top:45%;width:18px;height:18px;transform:rotate(45deg);background:white;border-left:2px solid;border-bottom:2px solid}h1,h2,p{margin:0}h1{font-size:clamp(25px,5.3vw,49px);line-height:1.3;font-weight:900;letter-spacing:-.07em;margin-bottom:17px;position:relative}#search{display:flex;gap:7px}#query{min-width:0;width:100%;padding:10px;border:1.5px solid;border-radius:8px;background:white;font-size:16px}.search-button{display:flex;gap:6px;align-items:center;white-space:nowrap;background:var(--blue);border:2px solid;border-radius:8px;padding:9px 12px;font-weight:800}.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.quick button{font-size:12px;font-weight:700;border:1px solid #c9c9c9;border-radius:20px;padding:4px 11px;background:#f6f6f3}.quick button:hover{background:var(--yellow)}.tagline{font-size:clamp(14px,2vw,19px);font-weight:800}.section{margin-top:clamp(30px,5vw,52px);scroll-margin-top:15px}.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:14px}h2{font-size:clamp(21px,3vw,29px);font-weight:900;letter-spacing:-.05em}.section-head small{color:#555}.categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.category{--card-bg:white;background:var(--card-bg);border:2px solid;border-radius:14px;padding:12px 6px 15px;display:grid;justify-items:center;gap:3px;transition:background .3s var(--ease),transform .3s var(--ease)}.category svg{width:110px;height:80px}.category strong{font-size:clamp(20px,3vw,28px);font-weight:900;letter-spacing:-.06em}.category small{font-size:11px}.category[aria-pressed=true]{--card-bg:var(--yellow)}button:active{transform:scale(.97)}.cat-eyes{transform-origin:center;animation:blink 7s infinite}.pupils{animation:look 8s infinite}.block{animation:snap 7s infinite;transform-origin:center}.fork{animation:fork 9s infinite;transform-origin:95px 55px}.filters{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;padding:13px;background:#f6f6f3;border-radius:10px;font-size:14px}.filters select{background:white;padding:6px;border:1px solid #aaa;border-radius:5px}.filters input{accent-color:#171717}.reset{background:none;border:0;text-decoration:underline;font-size:12px}.notice{margin-top:13px;font-size:12px;color:#555}#status{margin:10px 0;font-weight:bold;font-size:14px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card{border:1px solid #c9c9c9;border-radius:12px;padding:15px;display:grid;gap:7px}.card h3{margin:0;font-size:17px}.card p{font-size:13px}.pill{font-size:11px;font-weight:800;background:var(--yellow);padding:2px 8px;border-radius:12px;justify-self:start}.about{border-top:2px solid;padding-top:20px}.about p{margin-top:9px;max-width:650px}.footer{display:flex;justify-content:space-between;padding-block:30px;margin-top:28px;color:#555;font-size:12px}.footer strong{color:var(--ink);letter-spacing:.1em}@keyframes blink{0%,65%,70%,100%{transform:scaleY(1)}67%,68%{transform:scaleY(.07)}}@keyframes look{0%,70%,100%{transform:translateX(0)}76%,90%{transform:translateX(-9px)}}@keyframes snap{0%,72%,100%{transform:translateY(0)}79%{transform:translateY(-7px)}85%{transform:translateY(0)}}@keyframes fork{0%,75%,100%{transform:rotate(0)}82%{transform:rotate(-9deg)}}@keyframes arrive{from{opacity:0;transform:translateX(-15px)}to{opacity:1;transform:translateX(0)}}@media(max-width:650px){.header{height:75px}.hero-body{display:flex;flex-direction:column-reverse;gap:15px;align-items:stretch;margin:16px 0 10px}.hero-faces{justify-content:flex-start;flex-wrap:nowrap}.hero-faces .face{width:53px}.bubble:before{top:auto;bottom:-11px;left:29px;border-left:0;border-right:2px solid}.categories,.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.search-button{font-size:13px;padding:8px}.search-button svg{width:18px}.category svg{height:68px}.card{padding:12px}.card h3{font-size:15px}}@media(max-width:350px){.search-button{font-size:0}.search-button svg{width:22px}.cards{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{--ink:#171717;--yellow:#ffd000;--blue:#2855e8;--pink:#ff4f85;--ease:cubic-bezier(.25,1,.5,1);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;color:var(--ink);background:white;line-height:1.6}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1266a0;outline-offset:3px}svg{display:block;max-width:100%}[hidden]{display:none!important}.wrap{max-width:1100px;margin:auto;padding-inline:clamp(16px,4vw,42px)}.header{height:88px;display:flex;align-items:center;justify-content:space-between;position:relative;gap:12px}.brand{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit}.faces{display:flex;gap:4px;flex-shrink:0}.face{width:clamp(33px,5vw,50px);aspect-ratio:1;flex-shrink:0}.brand strong,.brand small{display:block;white-space:nowrap;line-height:1.1}.brand strong{font-size:clamp(20px,3vw,29px);font-weight:900;letter-spacing:-.06em}.brand small{font-size:10px;letter-spacing:.16em;font-weight:800;margin-top:5px}.eyes{fill:var(--ink);transform-origin:50% 46%;animation:blink 6.2s infinite}.mouth{stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;fill:none}#menu{background:white;border:0;padding:10px}nav{position:absolute;right:16px;top:75px;z-index:5;padding:15px;background:white;border:2px solid;border-radius:10px;display:grid;gap:10px}nav a{color:inherit;font-weight:bold;text-decoration:none}.hero{background:var(--yellow);border-radius:22px;padding:clamp(18px,4vw,44px)}.location{font-weight:800;font-size:13px}.hero-body{display:grid;grid-template-columns:minmax(80px,148px) minmax(0,1fr);gap:28px;align-items:center;margin:24px 0 14px}.hero-faces{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}.hero-faces .face{width:clamp(58px,8vw,85px);animation:arrive .5s var(--ease) both}.bubble{background:white;border:2px solid;border-radius:18px;padding:clamp(14px,3vw,25px);position:relative;min-width:0}.bubble:before{content:"";position:absolute;left:-11px;top:45%;width:18px;height:18px;transform:rotate(45deg);background:white;border-left:2px solid;border-bottom:2px solid}h1,h2,p{margin:0}h1{font-size:clamp(25px,5.3vw,49px);line-height:1.3;font-weight:900;letter-spacing:-.07em;margin-bottom:17px;position:relative}#search{display:flex;gap:7px}#query{min-width:0;width:100%;padding:10px;border:1.5px solid;border-radius:8px;background:white;font-size:16px}.search-button{display:flex;gap:6px;align-items:center;white-space:nowrap;background:var(--blue);border:2px solid;border-radius:8px;padding:9px 12px;font-weight:800}.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.quick button{font-size:12px;font-weight:700;border:1px solid #c9c9c9;border-radius:20px;padding:4px 11px;background:#f6f6f3}.quick button:hover{background:var(--yellow)}.tagline{font-size:clamp(14px,2vw,19px);font-weight:800}.section{margin-top:clamp(30px,5vw,52px);scroll-margin-top:15px}.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:14px}h2{font-size:clamp(21px,3vw,29px);font-weight:900;letter-spacing:-.05em}.section-head small{color:#555}.categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.category{--card-bg:white;background:var(--card-bg);border:2px solid;border-radius:14px;padding:12px 6px 15px;display:grid;justify-items:center;gap:3px;transition:background .3s var(--ease),transform .3s var(--ease)}.category svg{width:110px;height:80px}.category strong{font-size:clamp(20px,3vw,28px);font-weight:900;letter-spacing:-.06em}.category small{font-size:11px}.category[aria-pressed=true]{--card-bg:var(--yellow)}button:active{transform:scale(.97)}.cat-eyes{transform-origin:center;animation:blink 7s infinite}.pupils{animation:look 8s infinite}.block{animation:snap 7s infinite;transform-origin:center}.fork{animation:fork 9s infinite;transform-origin:95px 55px}.filters{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;padding:13px;background:#f6f6f3;border-radius:10px;font-size:14px}.filters select{background:white;padding:6px;border:1px solid #aaa;border-radius:5px}.filters input{accent-color:#171717}.reset{background:none;border:0;text-decoration:underline;font-size:12px}.notice{margin-top:13px;font-size:12px;color:#555}#status{margin:10px 0;font-weight:bold;font-size:14px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card{border:1px solid #c9c9c9;border-radius:12px;padding:15px;display:grid;gap:7px}.card h3{margin:0;font-size:17px}.card p{font-size:13px}.pill{font-size:11px;font-weight:800;background:var(--yellow);padding:2px 8px;border-radius:12px;justify-self:start}.about{border-top:2px solid;padding-top:20px}.about p{margin-top:9px;max-width:650px}.footer{display:flex;justify-content:space-between;padding-block:30px;margin-top:28px;color:#555;font-size:12px}.footer strong{color:var(--ink);letter-spacing:.1em}@keyframes blink{0%,65%,70%,100%{transform:scaleY(1)}67%,68%{transform:scaleY(.07)}}@keyframes look{0%,70%,100%{transform:translateX(0)}76%,90%{transform:translateX(-9px)}}@keyframes snap{0%,72%,100%{transform:translateY(0)}79%{transform:translateY(-7px)}85%{transform:translateY(0)}}@keyframes fork{0%,75%,100%{transform:rotate(0)}82%{transform:rotate(-9deg)}}@keyframes arrive{from{opacity:0;transform:translateX(-15px)}to{opacity:1;transform:translateX(0)}}@media(max-width:650px){.header{height:75px}.hero-body{display:flex;flex-direction:column-reverse;gap:15px;align-items:stretch;margin:16px 0 10px}.hero-faces{justify-content:flex-start;flex-wrap:nowrap}.hero-faces .face{width:53px}.bubble:before{top:auto;bottom:-11px;left:29px;border-left:0;border-right:2px solid}.categories,.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.search-button{font-size:13px;padding:8px}.search-button svg{width:18px}.category svg{height:68px}.card{padding:12px}.card h3{font-size:15px}}@media(max-width:350px){.search-button{font-size:0}.search-button svg{width:22px}.cards{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* Four O shapes from KODOMOTTO: a short, staggered movement, then rest. */
 .play-o{animation:play-o-step 7s cubic-bezier(.25,1,.5,1) infinite;}
 .play-o:nth-child(2){animation-delay:.10s}
@@ -44,7 +44,7 @@
 
 /* Category identity: same colors and artwork throughout the site. */
 :root{--green:#58cc02}
-[data-category="みる"]{--category-color:var(--yellow);--category-tint:#fff5c2;--category-edge:#d5ac00;--category-text:var(--ink)}
+[data-category="みる・きく"]{--category-color:var(--yellow);--category-tint:#fff5c2;--category-edge:#d5ac00;--category-text:var(--ink)}
 [data-category="つくる"]{--category-color:var(--blue);--category-tint:#e9eeff;--category-edge:#2855e8;--category-text:#fff}
 [data-category="あそぶ"]{--category-color:var(--green);--category-tint:#eaf9d9;--category-edge:#3a9600;--category-text:var(--ink)}
 [data-category="あじわう"]{--category-color:var(--pink);--category-tint:#ffebf1;--category-edge:#d63367;--category-text:var(--ink)}
@@ -75,7 +75,7 @@
 
 /* Raised, rounded selection buttons. White at rest, colored when selected.
    The solid lower edge disappears only during the physical press. */
-[data-category="みる"]{--category-selected:#fff0a3;--selected-edge:#d9ae00}
+[data-category="みる・きく"]{--category-selected:#fff0a3;--selected-edge:#d9ae00}
 [data-category="つくる"]{--category-selected:#dce6ff;--selected-edge:#7893f2}
 [data-category="あそぶ"]{--category-selected:#dff5ca;--selected-edge:#77b83a}
 [data-category="あじわう"]{--category-selected:#ffdce8;--selected-edge:#eb78a1}
@@ -114,9 +114,6 @@
 
 /* Horizontal calendar filter; same raised-button language as categories. */
 .date-search{margin:0 0 18px;min-width:0}
-.date-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
-.date-heading h3{font-size:17px;margin:0;font-weight:900}
-.date-heading small,.date-note{font-size:12px;color:#666}
 .date-scroll{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:3px 3px 10px;scroll-padding-inline:3px}
 .date-button{flex:0 0 58px;min-height:70px;display:grid;align-content:center;justify-items:center;gap:2px;padding:6px 4px;background:white;border:2px solid #dedede;border-radius:12px;box-shadow:0 4px 0 #dedede;scroll-snap-align:start;touch-action:manipulation;transition:background 120ms,border-color 120ms,transform 80ms,box-shadow 80ms}
 .date-button:first-child{flex-basis:82px}
@@ -127,7 +124,6 @@
 .date-button[aria-pressed=true]{background:var(--yellow);border-color:#d5ac00;box-shadow:0 4px 0 #d5ac00}
 .date-button[aria-pressed=true] small{color:var(--ink)}
 .date-button:active{transform:translateY(4px);box-shadow:none}
-.date-note{margin-top:3px}
 @media(prefers-reduced-motion:reduce){.date-button:active{transform:none}}
 
 /* Compact switch: only the active search panel occupies vertical space. */
@@ -139,6 +135,161 @@
 .search-modes button:focus-visible,.condition-chip:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .mode-dot{width:7px;height:7px;flex:0 0 7px;background:var(--yellow);border-radius:50%;border:1px solid #a98700}
 .active-search-conditions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.condition-chip{background:#fff5c2;border:1px solid #d5ac00;border-radius:999px;color:var(--ink);font-size:12px;padding:5px 10px;min-height:32px;cursor:pointer}
+.condition-chip{background:#f2f2f2;border:1px solid #d5d5d5;border-radius:999px;color:var(--ink);font-size:12px;padding:5px 10px;min-height:32px;cursor:pointer}
 #date-panel .date-search{margin-bottom:0}
 @media(max-width:350px){.search-modes button{font-size:12px;gap:4px}}
+
+/* Compact, independent collection of reservation-based experiences. */
+.special-intro{font-size:13px;color:#555;margin:0 0 12px}
+.special-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.special-group{min-width:0;width:100%;text-align:left}
+.special-group{display:flex;align-items:center;gap:7px;min-height:60px;padding:8px;border:2px solid #dedede;border-radius:14px;background:white;box-shadow:0 4px 0 #dedede;font-size:14px;font-weight:900;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.special-group svg{width:34px;height:34px;flex:0 0 34px}
+.special-chevron{margin-left:auto;font-size:22px;line-height:1;color:#555}
+.special-group[aria-expanded="true"]{background:#fff5c2;border-color:#d5ac00;box-shadow:0 4px 0 #d5ac00}
+.special-group[aria-expanded="true"] .special-chevron{transform:rotate(90deg)}
+.special-group:active{transform:translateY(4px);box-shadow:none}
+.special-group:focus-visible,.special-link:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.special-list{grid-column:1/-1;display:grid;gap:10px;padding-top:2px}
+.special-card,.special-watch{border:1.5px solid #dedede;border-radius:14px;padding:14px;background:white}
+.special-meta{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
+.special-host{color:#555;font-size:12px;margin:9px 0 3px}
+.special-card h4{font-size:17px;line-height:1.4;margin:0 0 7px}
+.special-card p:not(.special-host),.special-watch p{font-size:13px;line-height:1.5;margin:5px 0;color:#444}
+.special-link{display:flex;align-items:center;justify-content:space-between;min-height:44px;background:var(--blue);color:white;border-radius:10px;padding:8px 12px;text-decoration:none;font-weight:800;font-size:13px;margin-top:12px}
+.special-watch{background:#f8f8f8;color:#555;font-size:13px}
+.special-watch a{font-size:12px;color:var(--blue);text-decoration:underline}
+.special-source{font-size:11px;color:#666;margin:12px 0 0}
+@media(max-width:350px){.special-group{font-size:12px;gap:4px}.special-group svg{width:27px;height:27px;flex-basis:27px}}
+@media(prefers-reduced-motion:reduce){.special-group:active{transform:none}}
+
+/* Hero character: a soft asymmetric blob with the familiar K expression.
+   Keep the header mark unchanged; remove the unused tagline spacing. */
+.hero-body{margin-bottom:0}
+.hero-mascot{display:block;width:clamp(80px,12vw,122px);height:auto;flex-shrink:0;overflow:visible}
+.mascot-eyes{transform-box:fill-box;transform-origin:center;animation:blink 6.2s infinite}
+@media(max-width:650px){.hero-body{margin-bottom:0}.hero-mascot{width:78px}}
+
+/* A quiet living shape: wait, slowly shift, a small quicker change, settle.
+   The expression is independent of the contour. */
+.hero-mascot .mascot-body{transform-box:fill-box;transform-origin:center;animation:mascot-soft-shift 8s ease-in-out infinite}
+@keyframes mascot-soft-shift{
+ 0%,42%,90%,100%{transform:scale(1)}
+ 60%{transform:scale(1.045,.96) skewX(-2deg)}
+ 70%{transform:scale(.975,1.035) skewX(1.5deg)}
+}
+@supports (d:path("M0 0L1 1")){
+ .hero-mascot .mascot-body{animation-name:mascot-contour}
+ @keyframes mascot-contour{
+  0%,42%,90%,100%{d:path("M21 25C42 4 66 17 84 23C110 31 102 50 111 65C123 91 97 101 75 94C53 88 24 109 10 83C1 65 8 39 21 25Z")}
+  60%{d:path("M20 30C38 9 64 9 82 20C104 33 110 44 112 61C116 85 101 96 78 94C55 92 29 102 13 83C1 69 5 45 20 30Z")}
+  70%{d:path("M25 21C46 8 71 23 89 25C108 29 98 51 109 68C119 89 95 100 72 92C50 84 24 103 11 79C1 61 10 36 25 21Z")}
+ }
+}
+@media(prefers-reduced-motion:reduce){.hero-mascot .mascot-body,.hero-mascot .mascot-eyes{animation:none!important}}
+
+/* Once every 40 seconds, roll gently in place, then stay still.
+   Separate from the body contour so the familiar expression rolls with it. */
+.hero-mascot{transform-origin:50% 50%;animation:mascot-rare-roll 40s linear infinite}
+@keyframes mascot-rare-roll{
+ 0%,80%{transform:rotate(0deg)}
+ 80.7%{transform:rotate(-6deg);animation-timing-function:cubic-bezier(.4,0,.2,1)}
+ 84%{transform:rotate(360deg)}
+ 100%{transform:rotate(360deg)}
+}
+@media(prefers-reduced-motion:reduce){.hero-mascot{animation:none!important;transform:none}}
+
+/* Sleeping is a separate visual state, not a frozen mid-rotation pose. */
+.hero-mascot.is-sleeping{animation:mascot-sleep-breath 5s ease-in-out infinite}
+.hero-mascot.is-sleeping .mascot-body,.hero-mascot.is-sleeping .mascot-eyes{animation:none!important}
+.hero-mascot.is-sleeping .mascot-eyes{opacity:0}
+.hero-mascot.is-sleeping .mascot-sleep-eyes{opacity:1}
+@keyframes mascot-sleep-breath{
+ 0%,100%{transform:scale(1)}
+ 50%{transform:scale(1.015,.985)}
+}
+@media(prefers-reduced-motion:reduce){.hero-mascot.is-sleeping{animation:none!important;transform:none}}
+
+/* The character itself is the only play control. No layout movement on tap. */
+.hero-faces{align-items:center}
+.mascot-touch{display:grid;place-items:center;padding:0;border:0;background:transparent;flex:none;min-width:44px;min-height:44px;border-radius:12px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mascot-touch:active{transform:none}
+.mascot-touch:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.hero-mascot[data-gesture="squash"]{transform-origin:50% 86%;animation:mascot-tap-squash .52s both}
+.hero-mascot[data-gesture="jelly"]{transform-origin:50% 60%;animation:mascot-tap-jelly .72s both}
+.hero-mascot[data-gesture="roll"]{transform-origin:50% 50%;animation:mascot-manual-roll 1.3s linear both}
+@keyframes mascot-tap-squash{
+ 0%{transform:scale(1);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+ 30%{transform:scale(1.18,.72);animation-timing-function:cubic-bezier(.25,1,.5,1)}
+ 100%{transform:scale(1)}
+}
+@keyframes mascot-tap-jelly{
+ 0%{transform:scale(1);animation-timing-function:ease-out}
+ 25%{transform:scale(.87,1.13);animation-timing-function:ease-in-out}
+ 55%{transform:scale(1.075,.95);animation-timing-function:ease-out}
+ 100%{transform:scale(1)}
+}
+@keyframes mascot-manual-roll{
+ 0%{transform:rotate(0deg)}
+ 17.5%{transform:rotate(-6deg);animation-timing-function:cubic-bezier(.4,0,.2,1)}
+ 100%{transform:rotate(360deg)}
+}
+@media(prefers-reduced-motion:reduce){.hero-mascot[data-gesture]{animation:none!important;transform:none}}
+
+
+
+/* Region selector: Tokyo is the only supported region in this prototype. */
+.location{display:flex;align-items:center;gap:5px;font-weight:800;font-size:13px;line-height:1.5}
+.location-pin{width:17px;height:17px;flex:none}
+.location-select-wrap{position:relative;display:inline-flex;align-items:center}
+.location-select-wrap select{appearance:none;-webkit-appearance:none;cursor:pointer;border:0;background:transparent;color:var(--ink);font:inherit;padding:7px 23px 7px 3px;min-height:36px;border-radius:6px}
+.location-chevron{position:absolute;right:4px;width:14px;height:14px;pointer-events:none}
+
+
+/* Compact pictograms for result-card facts. */
+.card .card-detail{display:flex;align-items:flex-start;gap:6px;line-height:1.55;min-width:0}
+.card-detail-icon{display:flex;align-items:center;justify-content:center;flex:0 0 15px;width:15px;height:20px;color:#171717}
+.card-detail-icon svg{display:block;flex:none;width:15px;height:15px;aspect-ratio:1/1;max-width:none;overflow:hidden}
+.card-detail>span:last-child{min-width:0;overflow-wrap:anywhere}
+
+/* Put the region chooser in the question, with no duplicate line above. */
+.hero-body{margin-top:0}
+.location-headline{display:flex;flex-wrap:wrap;align-items:center;column-gap:.12em;row-gap:.15em;font-size:clamp(21px,6vw,42px);line-height:1.3;letter-spacing:-.07em}
+.location-headline .location{display:inline-flex;align-items:center;gap:.12em;font-size:inherit;font-weight:inherit;line-height:inherit;white-space:nowrap}
+.location-headline .location-pin{width:.82em;height:.82em;flex:none}
+.location-headline .location-select-wrap{display:inline-flex;align-items:center;gap:.12em;min-height:44px;padding:0 .06em;border-radius:5px;position:relative;white-space:nowrap}
+.location-headline .location-name{display:block}
+.location-headline .location-select-wrap select{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;padding:0;cursor:pointer;font-size:16px}
+.location-headline .location-chevron{position:static;width:.48em;height:.48em;flex:none}
+.location-headline .location-select-wrap:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.location-question{white-space:nowrap}
+@media(max-width:650px){.hero-body{margin-top:0}.location-headline{font-size:clamp(20px,5.9vw,34px)}}
+
+
+/* Longer category name stays on one line at narrow widths. */
+.category[data-category="みる・きく"] strong{font-size:clamp(18px,2.7vw,26px);white-space:nowrap}
+
+/* Do not let Safari's native pressed-button appearance dim the mascot. */
+.mascot-touch,.mascot-touch:hover,.mascot-touch:active,.mascot-touch:focus{appearance:none;-webkit-appearance:none;background:transparent;opacity:1;filter:none;box-shadow:none;transform:none;-webkit-tap-highlight-color:transparent;transition:none}
+.mascot-touch .hero-mascot,.mascot-touch:active .hero-mascot{opacity:1;filter:none;backface-visibility:visible;-webkit-backface-visibility:visible}
+.mascot-touch .mascot-body{opacity:1;fill:#fff}
+
+/* A compact text link keeps the special collection accessible without interrupting search results. */
+.special-shortcut{display:flex;justify-content:flex-end;margin-top:12px}
+.special-shortcut a{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:2px 0;font-size:13px;font-weight:800;color:var(--ink);text-decoration:none}
+.special-shortcut a span{font-size:20px;line-height:1}
+.special-shortcut a:hover{text-decoration:underline}
+.special-shortcut+#results{margin-top:20px}
+
+/* Three equal choices; keep the row stable when a panel is expanded. */
+.special-choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+.special-group{justify-content:center;gap:6px}
+@media(max-width:650px){.special-choices{gap:8px}.special-group{flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:8px 2px;min-height:78px;font-size:12px;text-align:center}.special-group>span:not(.special-chevron){white-space:nowrap}.special-group svg{width:29px;height:29px;flex:0 0 29px}.special-chevron{margin-left:0;font-size:15px}}
+
+/* Sleeping face rises and falls gently with the existing breathing cycle. */
+.hero-mascot.is-sleeping .mascot-expression{animation:mascot-sleep-face 5s ease-in-out infinite}
+@keyframes mascot-sleep-face{
+ 0%,100%{transform:translateY(1px)}
+ 50%{transform:translateY(-3px)}
+}
+@media(prefers-reduced-motion:reduce){.hero-mascot.is-sleeping .mascot-expression{animation:none!important;transform:none}}
