@@ -73,9 +73,30 @@ const spots = [
     "freeUnder": 0
   }
 ];
-function searchSpots(items, {query="", category="", age=null, indoor=false, stroller=false}={}) {
+// Sample operating days only; these are not real schedules or availability.
+const sampleWeekdays=[[0,1,2,3,4,5,6],[0,3,6],[0,1,2,3,4,5,6],[0,1,2,3,4,5,6],[0,6],[0,6]];
+spots.forEach((s,i)=>{s.weekdays=sampleWeekdays[i];});
+function tokyoDateKey(now=new Date()){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);
+ const value=type=>parts.find(p=>p.type===type).value;
+ return value("year")+"-"+value("month")+"-"+value("day");
+}
+function dateChoices(today=tokyoDateKey(),count=30){
+ const start=new Date(today+"T00:00:00Z");
+ return Array.from({length:count},(_,i)=>{
+  const d=new Date(start);d.setUTCDate(d.getUTCDate()+i);
+  return {key:d.toISOString().slice(0,10),day:d.getUTCDate(),month:d.getUTCMonth()+1,weekday:d.getUTCDay()};
+ });
+}
+function matchesDate(spot,date){
+ if(!date)return true;
+ if(Array.isArray(spot.dates))return spot.dates.includes(date);
+ if(!Array.isArray(spot.weekdays))return false;
+ return spot.weekdays.includes(new Date(date+"T00:00:00Z").getUTCDay());
+}
+function searchSpots(items, {query="", category="", age=null, indoor=false, stroller=false,date=""}={}) {
  const tokens=query.normalize("NFKC").toLowerCase().trim().split(/\s+/u).filter(Boolean);
- return items.filter(s=>(!category||s.category===category)&&(age===null||age>=s.min)&&(!indoor||s.indoor)&&(!stroller||s.stroller)&&tokens.every(t=>t==="無料"?s.adult===0&&s.child===0:t==="雨の日"?s.indoor:[s.name,s.area,s.tags,s.category].join(" ").normalize("NFKC").toLowerCase().includes(t)));
+ return items.filter(s=>matchesDate(s,date)&&(!category||s.category===category)&&(age===null||age>=s.min)&&(!indoor||s.indoor)&&(!stroller||s.stroller)&&tokens.every(t=>t==="無料"?s.adult===0&&s.child===0:t==="雨の日"?s.indoor:[s.name,s.area,s.tags,s.category].join(" ").normalize("NFKC").toLowerCase().includes(t)));
 }
 function childPrice(s, age){return age!==null && age<s.freeUnder?0:s.child;}
 // Short, optional haptics. Unsupported or blocked devices fail silently.
@@ -85,7 +106,7 @@ function playHaptic(kind="select", device=typeof navigator==="undefined"?null:na
  if(!Object.prototype.hasOwnProperty.call(durations,kind))return false;
  try{return device.vibrate(durations[kind])===true;}catch{return false;}
 }
-if(typeof module!=="undefined") module.exports={searchSpots,childPrice,spots,playHaptic};
+if(typeof module!=="undefined") module.exports={searchSpots,childPrice,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate};
 if(typeof document!=="undefined"){
  const $=id=>document.getElementById(id);
  const hapticPreference="kodomotto:haptics";
@@ -107,7 +128,27 @@ if(typeof document!=="undefined"){
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!nav.hidden){nav.hidden=true;menu.setAttribute("aria-expanded","false");menu.focus();}});
  $("hero-faces").append(...Array.from(document.querySelectorAll(".brand .face"),el=>el.cloneNode(true)));
  for(let i=0;i<=18;i++){const opt=document.createElement("option");opt.value=String(i);opt.textContent=i+"歳";$("age").append(opt);}
- let category="";
+ let category="",selectedDate="";
+ const days=dateChoices();
+ const dateStrip=$("date-scroll");
+ const dayNames=["日","月","火","水","木","金","土"];
+ const dateButtons=[];
+ function makeDateButton(key,top,bottom,weekday,accessible){
+  const b=document.createElement("button");b.type="button";b.className="date-button";
+  b.dataset.date=key;b.dataset.weekday=String(weekday);b.setAttribute("aria-label",accessible);
+  const a=document.createElement("strong");a.textContent=top;
+  const c=document.createElement("small");c.textContent=bottom;b.append(a,c);
+  b.addEventListener("click",()=>{const next=selectedDate===key?"":key;haptic(next?"select":"deselect");selectedDate=next;render();});
+  dateStrip.append(b);dateButtons.push(b);
+ }
+ makeDateButton("","すべて","日付指定なし",-1,"すべての日付");
+ days.forEach((d,i)=>makeDateButton(d.key,i===0?"今日":String(d.day),dayNames[d.weekday],d.weekday,d.key+" "+dayNames[d.weekday]+"曜日"+(i===0?" 今日":"")));
+ function updateDateSelection(){
+  dateButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.date===selectedDate)));
+  const d=days.find(d=>d.key===selectedDate)||days[0];
+  $("date-month").textContent=selectedDate?d.month+"月"+d.day+"日":days[0].month+"月〜";
+ }
+
  const yen=n=>n===0?"無料":n.toLocaleString("ja-JP")+"円";
  const categoryButtons=[...document.querySelectorAll(".category[data-category]")];
  // Reuse the category illustration as a static miniature, never a separate emoji.
@@ -126,7 +167,8 @@ if(typeof document!=="undefined"){
  }
  function render(){
  const age=$("age").value===""?null:Number($("age").value);
- const filtered=searchSpots(spots,{query:$("query").value,category,age,indoor:$("indoor").checked,stroller:$("stroller").checked});
+ const filtered=searchSpots(spots,{query:$("query").value,category,age,date:selectedDate,indoor:$("indoor").checked,stroller:$("stroller").checked});
+ updateDateSelection();
  categoryButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.category===category)));
  $("status").textContent=filtered.length+"件のサンプル"+(filtered.length?"":"：条件を変えてみてね。");
  $("cards").replaceChildren();
@@ -189,6 +231,6 @@ if(typeof document!=="undefined"){
  document.addEventListener("pointercancel",endCategoryPointer,true);
  window.addEventListener("blur",()=>{heldPointers.clear();categoryButtons.forEach(b=>releaseCategoryPress(b,true));});
  ["age","indoor","stroller"].forEach(id=>$(id).addEventListener("change",render));
- $("reset").addEventListener("click",()=>{haptic("deselect");category="";$("query").value="";$("age").value="";$("indoor").checked=false;$("stroller").checked=false;render();});
+ $("reset").addEventListener("click",()=>{haptic("deselect");category="";selectedDate="";dateStrip.scrollLeft=0;$("query").value="";$("age").value="";$("indoor").checked=false;$("stroller").checked=false;render();});
  render();
 }
