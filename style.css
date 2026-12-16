@@ -243,5 +243,5 @@
 /* Compact pictograms for result-card facts. */
 .card .card-detail{display:flex;align-items:flex-start;gap:6px;line-height:1.55;min-width:0}
 .card-detail-icon{display:flex;align-items:center;justify-content:center;flex:0 0 15px;width:15px;height:20px;color:#171717}
-.card-detail-icon svg{width:15px;height:15px;overflow:visible}
+.card-detail-icon svg{display:block;flex:none;width:15px;height:15px;aspect-ratio:1/1;max-width:none;overflow:hidden}
 .card-detail>span:last-child{min-width:0;overflow-wrap:anywhere}
