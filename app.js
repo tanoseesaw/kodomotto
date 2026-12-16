@@ -88,25 +88,6 @@ function dateChoices(today=tokyoDateKey(),count=30){
   return {key:d.toISOString().slice(0,10),day:d.getUTCDate(),month:d.getUTCMonth()+1,weekday:d.getUTCDay()};
  });
 }
-// Open-Meteo WMO daily weather codes. Unknown or missing data is not guessed.
-function weatherKind(code){
- if(code===0)return ["sun","晴れ"];
- if(code===1||code===2)return ["partly","晴れ時々くもり"];
- if(code===3)return ["cloud","くもり"];
- if([45,48].includes(code))return ["fog","霧"];
- if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code))return ["rain","雨"];
- if([71,73,75,77,85,86].includes(code))return ["snow","雪"];
- if([95,96,99].includes(code))return ["storm","雷雨"];
- return null;
-}
-function parseDailyWeather(daily){
- if(!daily||!Array.isArray(daily.time)||!Array.isArray(daily.weather_code)||!Array.isArray(daily.temperature_2m_max))return [];
- return daily.time.flatMap((date,i)=>{
-  const kind=weatherKind(daily.weather_code[i]),temp=daily.temperature_2m_max[i];
-  if(typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!kind||!Number.isFinite(temp))return [];
-  return [{date,kind:kind[0],label:kind[1],high:Math.round(temp)}];
- });
-}
 // Only publish an image when the editor has recorded permission and attribution.
 function approvedImage(image){
  if(!image||image.permission!=="approved")return null;
@@ -135,7 +116,7 @@ function playHaptic(kind="select", device=typeof navigator==="undefined"?null:na
  if(!Object.prototype.hasOwnProperty.call(durations,kind))return false;
  try{return device.vibrate(durations[kind])===true;}catch{return false;}
 }
-if(typeof module!=="undefined") module.exports={searchSpots,childPrice,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate,weatherKind,parseDailyWeather,approvedImage};
+if(typeof module!=="undefined") module.exports={searchSpots,childPrice,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate,approvedImage};
 if(typeof document!=="undefined"){
  const $=id=>document.getElementById(id);
  // A decorative mascot sleeps after 30 seconds without interaction.
@@ -244,54 +225,6 @@ if(typeof document!=="undefined"){
  }
  makeDateButton("","すべて","日付指定なし",-1,"すべての日付");
  days.forEach((d,i)=>makeDateButton(d.key,i===0?"今日":String(d.day),dayNames[d.weekday],d.weekday,d.key+" "+dayNames[d.weekday]+"曜日"+(i===0?" 今日":"")));
- // A single small request for central Tokyo; never request device location.
- const weatherCacheKey="kodomotto:tokyo-weather:v1";
- const weatherIcons={
-  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2 2m11.6 11.6 2 2m0-15.6-2 2M6.2 17.8l-2 2"/>',
-  partly:'<circle cx="8" cy="7" r="3.5"/><path d="M8 0v2M1 7h2m12 0h2M2.5 1.5l1.5 1.5m8 0 1.5-1.5"/><path fill="white" d="M7 20a4 4 0 0 1-1-7.9 5.5 5.5 0 0 1 10.6-1.3A4.6 4.6 0 1 1 19 20Z"/>',
-  cloud:'<path d="M5.5 18a4.5 4.5 0 0 1-1-8.9 6 6 0 0 1 11.5-1.5A5.2 5.2 0 1 1 18 18Z"/>',
-  fog:'<path d="M4 6h16M2 10h20M5 14h14M2 18h20"/>',
-  rain:'<path d="M5.5 13a3.8 3.8 0 0 1-.8-7.5 5.3 5.3 0 0 1 10-1.1A4.5 4.5 0 1 1 18 13Z"/><path d="m7 16-1.5 4m7-4-1.5 4m7-4-1.5 4"/>',
-  snow:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M3.5 10.5l4-1-1-4m14 8-4 1 1 4M3.5 13.5l4 1-1 4m14-8-4-1 1-4"/>',
-  storm:'<path d="M5.5 12a3.8 3.8 0 0 1-.8-7.5 5.3 5.3 0 0 1 10-1.1A4.5 4.5 0 1 1 18 12H15"/><path d="m12 11-5 7h5l-1 5 6-8h-5Z"/>'
- };
- function showWeather(daily){
-  const records=new Map(parseDailyWeather(daily).map(w=>[w.date,w]));
-  let shown=0;
-  for(const button of dateButtons){
-   const weather=records.get(button.dataset.date);
-   if(!weather)continue;
-   const info=document.createElement("span");info.className="date-weather";
-   info.setAttribute("aria-hidden","true");
-   const glyph=document.createElement("span");glyph.className="weather-glyph";
-   glyph.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">'+weatherIcons[weather.kind]+'</svg>';
-   const high=document.createElement("span");high.className="weather-high";high.textContent=weather.high+"°";
-   info.append(glyph,high);button.append(info);
-   const label=button.getAttribute("aria-label")+" "+weather.label+" 予想最高気温"+weather.high+"度";
-   button.setAttribute("aria-label",label);button.title=weather.label+"・予想最高気温 "+weather.high+"℃";
-   shown++;
-  }
-  if(shown){dateStrip.classList.add("has-weather");$("weather-source").hidden=false;}
- }
- async function loadTokyoWeather(){
-  const now=Date.now(),today=days[0].key;
-  try{
-   const cached=JSON.parse(localStorage.getItem(weatherCacheKey)||"null");
-   if(cached&&cached.today===today&&now-cached.savedAt>=0&&now-cached.savedAt<3600000&&parseDailyWeather(cached.daily).some(w=>w.date===today)){showWeather(cached.daily);return;}
-  }catch{}
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),6000);
-  try{
-   const url="https://api.open-meteo.com/v1/forecast?latitude=35.6812&longitude=139.7671&daily=weather_code%2Ctemperature_2m_max&timezone=Asia%2FTokyo&forecast_days=7";
-   const response=await fetch(url,{signal:controller.signal,referrerPolicy:"no-referrer",credentials:"omit"});
-   if(!response.ok)return;
-   const data=await response.json();
-   if(!parseDailyWeather(data.daily).length)return;
-   showWeather(data.daily);
-   try{localStorage.setItem(weatherCacheKey,JSON.stringify({today,savedAt:Date.now(),daily:data.daily}));}catch{}
-  }catch{}finally{clearTimeout(timeout);}
- }
- void loadTokyoWeather();
  function updateDateSelection(){
   dateButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.date===selectedDate)));
  }
