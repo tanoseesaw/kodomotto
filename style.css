@@ -281,3 +281,8 @@
 
 /* Longer category name stays on one line at narrow widths. */
 .category[data-category="みる・きく"] strong{font-size:clamp(18px,2.7vw,26px);white-space:nowrap}
+
+/* Do not let Safari's native pressed-button appearance dim the mascot. */
+.mascot-touch,.mascot-touch:hover,.mascot-touch:active,.mascot-touch:focus{appearance:none;-webkit-appearance:none;background:transparent;opacity:1;filter:none;box-shadow:none;transform:none;-webkit-tap-highlight-color:transparent;transition:none}
+.mascot-touch .hero-mascot,.mascot-touch:active .hero-mascot{opacity:1;filter:none;backface-visibility:visible;-webkit-backface-visibility:visible}
+.mascot-touch .mascot-body{opacity:1;fill:#fff}
