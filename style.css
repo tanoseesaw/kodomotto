@@ -228,3 +228,10 @@
 }
 @media(prefers-reduced-motion:reduce){.hero-mascot.is-rolling{animation:none!important;transform:none}}
 
+
+/* Region selector: Tokyo is the only supported region in this prototype. */
+.location{display:flex;align-items:center;gap:5px;font-weight:800;font-size:13px;line-height:1.5}
+.location-pin{width:17px;height:17px;flex:none}
+.location-select-wrap{position:relative;display:inline-flex;align-items:center}
+.location-select-wrap select{appearance:none;-webkit-appearance:none;cursor:pointer;border:0;background:transparent;color:var(--ink);font:inherit;padding:7px 23px 7px 3px;min-height:36px;border-radius:6px}
+.location-chevron{position:absolute;right:4px;width:14px;height:14px;pointer-events:none}
