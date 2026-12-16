@@ -9,3 +9,5 @@
 特別な体験: organizer_name, organizer_type (company/hotel), major_organizer, category, participation (joint/accompanied_observer/child_only/unknown), booking_required, booking_open_rule, official_url, checked_at, schedule_status, publication_status (listed/candidate/past)。現段階は独立した公式情報の一覧。日付・通常検索との統合は開催日と料金の構造化後に実施する。
 
 掲載対象は親子参加または保護者同伴・見守り型。子ども主体でも保護者が同伴可能なら対象に含める。預かり・保護者不在型は対象外。同伴・見学条件は店舗別に確認し、不明な場合は明示する。
+
+特別な体験には experience_type (company_activity/hotel_activity/factory_tour) と prefecture_code を追加する。主催者種別と体験種別は分離し、工場見学だけ東京・神奈川・千葉・埼玉を対象にする。都外の所在地を明記。
