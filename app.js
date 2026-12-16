@@ -149,19 +149,29 @@ if(typeof document!=="undefined"){
    }
   });
   idleTimer=setTimeout(checkMascotIdle,idleMs);
-  const rollButton=$("mascot-roll");
-  if(rollButton){
+  const touchButton=$("mascot-touch");
+  if(touchButton){
    const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-   const syncMotion=()=>{rollButton.disabled=reduced.matches;if(reduced.matches)heroMascot.classList.remove("is-rolling");};
-   syncMotion();
-   reduced.addEventListener("change",syncMotion);
-   rollButton.addEventListener("click",()=>{
-    wakeMascot();
-    if(reduced.matches||heroMascot.classList.contains("is-rolling"))return;
-    heroMascot.classList.add("is-rolling");
-   });
+   const gestures=["squash","jelly","roll"];
+   let nextGesture=0,playing=false,queued=false;
+   function clearGesture(){
+    delete heroMascot.dataset.gesture;playing=false;queued=false;
+   }
+   function playGesture(){
+    if(reduced.matches)return;
+    if(playing){queued=true;return;}
+    playing=true;
+    heroMascot.dataset.gesture=gestures[nextGesture];
+    nextGesture=(nextGesture+1)%gestures.length;
+   }
+   const syncMotion=()=>{if(reduced.matches)clearGesture();};
+   if(reduced.addEventListener)reduced.addEventListener("change",syncMotion);
+   else if(reduced.addListener)reduced.addListener(syncMotion);
+   touchButton.addEventListener("click",()=>{wakeMascot();playGesture();});
    heroMascot.addEventListener("animationend",e=>{
-    if(e.target===heroMascot&&e.animationName==="mascot-manual-roll")heroMascot.classList.remove("is-rolling");
+    if(e.target!==heroMascot||!["mascot-tap-squash","mascot-tap-jelly","mascot-manual-roll"].includes(e.animationName))return;
+    const repeat=queued;clearGesture();
+    if(repeat&&!heroMascot.classList.contains("is-sleeping"))playGesture();
    });
   }
  }
