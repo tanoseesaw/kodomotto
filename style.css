@@ -280,3 +280,8 @@
 .special-shortcut a span{font-size:20px;line-height:1}
 .special-shortcut a:hover{text-decoration:underline}
 .special-shortcut+#results{margin-top:20px}
+
+/* Three equal choices; keep the row stable when a panel is expanded. */
+.special-choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+.special-group{justify-content:center;gap:6px}
+@media(max-width:650px){.special-choices{gap:8px}.special-group{flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:8px 2px;min-height:78px;font-size:12px;text-align:center}.special-group>span:not(.special-chevron){white-space:nowrap}.special-group svg{width:29px;height:29px;flex:0 0 29px}.special-chevron{margin-left:0;font-size:15px}}
