@@ -167,9 +167,27 @@
 @media(max-width:350px){.special-group{font-size:12px;gap:4px}.special-group svg{width:27px;height:27px;flex-basis:27px}}
 @media(prefers-reduced-motion:reduce){.special-group:active{transform:none}}
 
-/* Hero character: a soft asymmetric cloud with the familiar K expression.
+/* Hero character: a soft asymmetric blob with the familiar K expression.
    Keep the header mark unchanged; remove the unused tagline spacing. */
 .hero-body{margin-bottom:0}
 .hero-mascot{display:block;width:clamp(80px,12vw,122px);height:auto;flex-shrink:0;overflow:visible}
 .mascot-eyes{transform-box:fill-box;transform-origin:center;animation:blink 6.2s infinite}
 @media(max-width:650px){.hero-body{margin-bottom:0}.hero-mascot{width:78px}}
+
+/* A quiet living shape: wait, slowly shift, a small quicker change, settle.
+   The expression is independent of the contour. */
+.hero-mascot .mascot-body{transform-box:fill-box;transform-origin:center;animation:mascot-soft-shift 8s ease-in-out infinite}
+@keyframes mascot-soft-shift{
+ 0%,42%,90%,100%{transform:scale(1)}
+ 60%{transform:scale(1.045,.96) skewX(-2deg)}
+ 70%{transform:scale(.975,1.035) skewX(1.5deg)}
+}
+@supports (d:path("M0 0L1 1")){
+ .hero-mascot .mascot-body{animation-name:mascot-contour}
+ @keyframes mascot-contour{
+  0%,42%,90%,100%{d:path("M21 25C42 4 66 17 84 23C110 31 102 50 111 65C123 91 97 101 75 94C53 88 24 109 10 83C1 65 8 39 21 25Z")}
+  60%{d:path("M20 30C38 9 64 9 82 20C104 33 110 44 112 61C116 85 101 96 78 94C55 92 29 102 13 83C1 69 5 45 20 30Z")}
+  70%{d:path("M25 21C46 8 71 23 89 25C108 29 98 51 109 68C119 89 95 100 72 92C50 84 24 103 11 79C1 61 10 36 25 21Z")}
+ }
+}
+@media(prefers-reduced-motion:reduce){.hero-mascot .mascot-body,.hero-mascot .mascot-eyes{animation:none!important}}
