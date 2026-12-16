@@ -94,6 +94,162 @@ spots.push(
  {name:"水族館で海の生き物をみよう（例）",category:"みる・きく",area:"東京",tags:"水族館 魚",min:0,indoor:true,stroller:true,adult:1200,child:600,freeUnder:0,mood:"aquarium"}
 );
 
+// Initial verified facility names and official links; map positions are approximate.
+// No assumed prices, age limits, equipment or opening dates.
+const realFacilities=[
+  {
+    "id": "galaxcity",
+    "name": "ギャラクシティ まるちたいけんドーム",
+    "area": "足立区・西新井",
+    "mood": "planetarium",
+    "lat": 35.78,
+    "lon": 139.79,
+    "official_url": "https://www.galaxcity.jp/facilities/multi-experience-dome.html",
+    "source_url": "https://www.galaxcity.jp/facilities/multi-experience-dome.html",
+    "verified_at": "2026-12-16",
+    "category": "みる・きく",
+    "indoor": true,
+    "facility": true
+  },
+  {
+    "id": "katsushika",
+    "name": "葛飾区郷土と天文の博物館",
+    "area": "葛飾区・白鳥",
+    "mood": "planetarium",
+    "lat": 35.75278,
+    "lon": 139.84361,
+    "official_url": "https://www.museum.city.katsushika.lg.jp/planetarium/",
+    "source_url": "https://www.museum.city.katsushika.lg.jp/planetarium/",
+    "verified_at": "2026-12-16",
+    "category": "みる・きく",
+    "indoor": true,
+    "facility": true
+  },
+  {
+    "id": "hanayashiki",
+    "name": "浅草花やしき",
+    "area": "台東区・浅草",
+    "mood": "amusement",
+    "lat": 35.715,
+    "lon": 139.795,
+    "official_url": "https://www.hanayashiki.net/",
+    "source_url": "https://www.hanayashiki.net/",
+    "verified_at": "2026-12-16",
+    "category": "あそぶ",
+    "indoor": false,
+    "facility": true
+  },
+  {
+    "id": "arakawa",
+    "name": "あらかわ遊園",
+    "area": "荒川区・西尾久",
+    "mood": "amusement",
+    "lat": 35.753,
+    "lon": 139.755,
+    "official_url": "https://www.city.arakawa.tokyo.jp/yuuen/",
+    "source_url": "https://www.city.arakawa.tokyo.jp/yuuen/",
+    "verified_at": "2026-12-16",
+    "category": "あそぶ",
+    "indoor": false,
+    "facility": true
+  },
+  {
+    "id": "sumida",
+    "name": "すみだ水族館",
+    "area": "墨田区・押上",
+    "mood": "aquarium",
+    "lat": 35.71,
+    "lon": 139.81,
+    "official_url": "https://www.sumida-aquarium.com/about/access/",
+    "source_url": "https://www.sumida-aquarium.com/about/access/",
+    "verified_at": "2026-12-16",
+    "category": "みる・きく",
+    "indoor": true,
+    "facility": true
+  },
+  {
+    "id": "sunshine",
+    "name": "サンシャイン水族館",
+    "area": "豊島区・東池袋",
+    "mood": "aquarium",
+    "lat": 35.729,
+    "lon": 139.719,
+    "official_url": "https://sunshinecity.jp/aquarium/access/",
+    "source_url": "https://sunshinecity.jp/aquarium/access/",
+    "verified_at": "2026-12-16",
+    "category": "みる・きく",
+    "indoor": true,
+    "facility": true
+  },
+  {
+    "id": "ueno",
+    "name": "上野恩賜公園",
+    "area": "台東区・上野",
+    "mood": "park",
+    "lat": 35.715,
+    "lon": 139.774,
+    "official_url": "https://www.kensetsu.metro.tokyo.lg.jp/ja/jimusho/toubuk/ueno",
+    "source_url": "https://www.kensetsu.metro.tokyo.lg.jp/ja/jimusho/toubuk/ueno",
+    "verified_at": "2026-12-16",
+    "category": "あそぶ",
+    "indoor": false,
+    "facility": true
+  },
+  {
+    "id": "yoyogi",
+    "name": "代々木公園",
+    "area": "渋谷区・代々木",
+    "mood": "park",
+    "lat": 35.672,
+    "lon": 139.695,
+    "official_url": "https://www.tokyo-park.or.jp/park/yoyogi/index.html",
+    "source_url": "https://www.tokyo-park.or.jp/park/yoyogi/index.html",
+    "verified_at": "2026-12-16",
+    "category": "あそぶ",
+    "indoor": false,
+    "facility": true
+  },
+  {
+    "id": "asobono",
+    "name": "ASOBono!（アソボ～ノ！）",
+    "area": "文京区・後楽",
+    "mood": "indoor_play",
+    "lat": 35.705,
+    "lon": 139.752,
+    "official_url": "https://www.tokyo-dome.co.jp/asobono/",
+    "source_url": "https://www.tokyo-dome.co.jp/asobono/",
+    "verified_at": "2026-12-16",
+    "category": "あそぶ",
+    "indoor": true,
+    "facility": true
+  },
+  {
+    "id": "asobimare",
+    "name": "東京あそびマーレ",
+    "area": "八王子市・別所",
+    "mood": "indoor_play",
+    "lat": 35.625,
+    "lon": 139.39,
+    "official_url": "https://asobimare.jp/tokyo/",
+    "source_url": "https://asobimare.jp/tokyo/",
+    "verified_at": "2026-12-16",
+    "category": "あそぶ",
+    "indoor": true,
+    "facility": true
+  }
+];
+function distanceKm(a,b){
+ if(!a||!b||![a.lat,a.lon,b.lat,b.lon].every(Number.isFinite))return Infinity;
+ const rad=n=>n*Math.PI/180;
+ const dlat=rad(b.lat-a.lat),dlon=rad(b.lon-a.lon);
+ const h=Math.sin(dlat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dlon/2)**2;
+ return 6371*2*Math.asin(Math.sqrt(Math.min(1,Math.max(0,h))));
+}
+function nearbyFacilities(items,mood,position){
+ const filtered=items.filter(s=>s.mood===mood);
+ return position?filtered.slice().sort((a,b)=>distanceKm(position,a)-distanceKm(position,b)):filtered;
+}
+
 function tokyoDateKey(now=new Date()){
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);
  const value=type=>parts.find(p=>p.type===type).value;
@@ -144,7 +300,7 @@ function playHaptic(kind="select", device=typeof navigator==="undefined"?null:na
  if(!Object.prototype.hasOwnProperty.call(durations,kind))return false;
  try{return device.vibrate(durations[kind])===true;}catch{return false;}
 }
-if(typeof module!=="undefined") module.exports={searchSpots,childPrice,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate,approvedImage,officialLink,facilityStatus,guideChoices,matchesGuide};
+if(typeof module!=="undefined") module.exports={searchSpots,childPrice,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate,approvedImage,officialLink,facilityStatus,guideChoices,matchesGuide,distanceKm,nearbyFacilities,realFacilities};
 if(typeof document!=="undefined"){
  const $=id=>document.getElementById(id);
  // A decorative mascot sleeps after 30 seconds without interaction.
@@ -229,6 +385,7 @@ if(typeof document!=="undefined"){
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!nav.hidden){nav.hidden=true;menu.setAttribute("aria-expanded","false");menu.focus();}});
  for(let i=0;i<=18;i++){const opt=document.createElement("option");opt.value=String(i);opt.textContent=i+"歳";$("age").append(opt);}
  let category="",selectedDate="",guideSetting="",guideMood="",guideDraft="",guideStep=0;
+ let nearbyPosition=null,nearbyState="idle",nearbyRequest=0;
  function updateConditionSummary(){
   const summary=$("active-search-conditions");summary.replaceChildren();
   const add=(label,clear)=>{
@@ -387,11 +544,47 @@ if(typeof document!=="undefined"){
  $("detail-close").addEventListener("click",()=>detailDialog.close());
  detailDialog.addEventListener("click",e=>{if(e.target!==detailDialog)return;const b=detailDialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)detailDialog.close();});
  detailDialog.addEventListener("close",()=>{document.body.classList.remove("detail-open");detailContent.replaceChildren();if(detailTrigger?.isConnected)detailTrigger.focus({preventScroll:true});detailTrigger=null;});
+ function requestNearby(){
+  const token=++nearbyRequest;
+  if(!navigator.geolocation){nearbyState="unavailable";render();return;}
+  nearbyState="loading";render();
+  navigator.geolocation.getCurrentPosition(p=>{
+   if(token!==nearbyRequest)return;
+   nearbyPosition={lat:p.coords.latitude,lon:p.coords.longitude};nearbyState="ready";render();
+  },()=>{if(token!==nearbyRequest)return;nearbyState="unavailable";render();},{enableHighAccuracy:false,timeout:8000,maximumAge:60000});
+ }
+ function showFacility(s,trigger){
+  detailTrigger=trigger;detailContent.replaceChildren();
+  const hero=document.createElement("div");hero.className="detail-visual";hero.dataset.category=s.category;
+  const art=document.createElement("div");art.className="detail-illustration";
+  const source=categoryIcons.get(s.category);if(source){const svg=source.cloneNode(true);svg.querySelectorAll("[class]").forEach(e=>e.removeAttribute("class"));svg.setAttribute("aria-hidden","true");art.append(svg);}hero.append(art);
+  const title=detailText("h2",s.name);title.id="detail-title";
+  detailContent.append(hero,categoryPill(s.category),title,cardDetail("pin",s.area),detailText("p","実在施設の案内です。営業日・対象年齢・料金・予約は公式サイトで確認してください。","detail-disclaimer"),detailSection("開催・料金",[["営業日・空き状況","未確認"],["対象年齢","未確認"],["大人・子ども料金","公式サイトで確認"]]),detailFacilities(s),experienceLinks(s));
+  detailContent.scrollTop=0;detailDialog.showModal();document.body.classList.add("detail-open");$("detail-close").focus({preventScroll:true});
+ }
+ function renderNearby(){
+  const list=$("nearby-list"),panel=$("nearby-results");list.replaceChildren();panel.hidden=!guideMood;if(!guideMood)return;
+  const mood=guideMoods.find(m=>m.key===guideMood);
+  $("nearby-title").textContent=mood.label;
+  const status=$("nearby-status");
+  status.textContent=nearbyState==="loading"?"現在地を確認中…":nearbyState==="ready"?"登録施設を現在地から近い順に表示（直線距離の目安）":nearbyState==="unavailable"?"現在地を取得できないため登録順に表示":"現在地を使うと近い順に表示できます";
+  $("nearby-locate").hidden=nearbyState==="loading"||nearbyState==="ready";
+  const items=nearbyFacilities(realFacilities,guideMood,nearbyPosition);
+  for(const s of items){
+   const row=document.createElement("button");row.type="button";row.className="nearby-card";
+   const title=detailText("strong",s.name),area=detailText("span",s.area,"nearby-area");
+   const info=document.createElement("span");info.className="nearby-info";info.append(title,area);row.append(info);
+   if(nearbyPosition){const km=distanceKm(nearbyPosition,s);row.append(detailText("span","約"+(km<1?Math.round(km*1000/100)*100+" m":km.toFixed(1)+" km"),"nearby-distance"));}
+   row.append(detailText("span","›","nearby-chevron"));row.addEventListener("click",()=>showFacility(s,row));list.append(row);
+  }
+ }
+ $("nearby-locate").addEventListener("click",requestNearby);
  function render(){
  const age=$("age").value===""?null:Number($("age").value);
  const filtered=searchSpots(spots,{query:$("query").value,category,age,date:selectedDate,indoor:$("indoor").checked,stroller:$("stroller").checked,setting:guideSetting,mood:guideMood});
  updateDateSelection();
  updateConditionSummary();
+ renderNearby();
  categoryButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.category===category)));
  $("status").textContent=filtered.length+"件のサンプル"+(filtered.length?"":"：条件を変えてみてね。");
  $("cards").replaceChildren();
@@ -435,8 +628,8 @@ if(typeof document!=="undefined"){
   else{const recap=document.createElement("p");recap.className="guide-recap";recap.textContent=[guideSetting==="indoor"?"屋内":guideSetting==="outdoor"?"屋外":"",guideMoods.find(m=>m.key===guideMood)?.label||""].filter(Boolean).join("・")||"条件なし";opts.append(recap);add("体験をみる",jump);}
   if(focus)q.focus({preventScroll:true});
  }
- function finishGuide(mood){guideSetting=guideDraft;guideMood=mood;guideStep=2;category="";$("query").value="";$("indoor").checked=false;renderGuide();jump();}
- function resetGuide(){guideSetting="";guideMood="";guideDraft="";guideStep=0;renderGuide();}
+ function finishGuide(mood){guideSetting=guideDraft;guideMood=mood;guideStep=2;category="";$("query").value="";$("indoor").checked=false;renderGuide();jump();if(mood&&!nearbyPosition&&nearbyState==="idle")requestNearby();}
+ function resetGuide(){nearbyRequest++;nearbyPosition=null;nearbyState="idle";guideSetting="";guideMood="";guideDraft="";guideStep=0;renderGuide();}
  $("guide-reset").addEventListener("click",()=>{resetGuide();render();$("guide-question").focus({preventScroll:true});});
  $("guide-back").addEventListener("click",()=>{guideStep=0;renderGuide(true);});
  $("guide-skip").addEventListener("click",()=>{haptic("select");if(guideStep===0){guideDraft="";guideStep=1;renderGuide(true);}else if(guideStep===1)finishGuide("");});
