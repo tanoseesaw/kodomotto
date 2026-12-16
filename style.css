@@ -283,3 +283,12 @@
 /* Search focus: one black border, no additional colored ring. */
 #query{border:1.5px solid #dedede;caret-color:var(--ink)}
 #query:focus,#query:focus-visible{border-color:var(--ink);outline:none;box-shadow:inset 0 0 0 .5px var(--ink);background:white}
+
+/* Small monochrome daily forecast, without an extra weather panel. */
+.date-scroll.has-weather .date-button{min-height:105px;align-content:start;padding-top:8px}
+.date-scroll.has-weather .date-button:first-child{align-content:center;padding-top:6px}
+.date-weather{display:grid;justify-items:center;gap:1px;color:var(--ink);margin-top:3px;line-height:1.2}
+.weather-glyph,.weather-glyph svg{display:block;width:20px;height:20px;flex:none}
+.weather-high{font-size:12px;font-weight:800;white-space:nowrap}
+.weather-source{text-align:right;font-size:10px;line-height:1.4;color:#666;margin:0 3px 0 0}
+.weather-source a{color:inherit;text-decoration:underline}
