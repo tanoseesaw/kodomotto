@@ -243,6 +243,26 @@ if(typeof document!=="undefined"){
   }
   const label=document.createElement("span");label.textContent=name;pill.append(label);return pill;
  }
+ 
+ // Original monochrome pictograms; the accompanying text carries the meaning.
+ const infoIcons={
+  pin:'<path fill-rule="evenodd" d="M12 2a8 8 0 0 0-8 8c0 5 6 10 8 12 2-2 8-7 8-12a8 8 0 0 0-8-8Zm0 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/>',
+  adult:'<circle cx="12" cy="4.5" r="3"/><path d="M8 9h8q2 0 2 2v5h-3v7h-2.5v-7h-1v7H9v-7H6v-5q0-2 2-2Z"/>',
+  child:'<circle cx="12" cy="7" r="3"/><path d="M9 11h6q2 0 2 2v4h-3v5h-2v-4h-1v4H9v-5H7v-4q0-2 2-2Z"/>',
+  free:'<path fill-rule="evenodd" d="M3 3h10l9 9-10 10-9-9V3Zm5 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/>',
+  family:'<circle cx="7" cy="4" r="2.8"/><circle cx="18" cy="9" r="2.5"/><path d="M4 8h6q2 0 2 2v5h-3v8H5v-8H2v-5q0-2 2-2Zm12 5h4q2 0 2 2v3h-2v5h-3v-5h-3v-3q0-2 2-2Z"/>',
+  indoor:'<path fill-rule="evenodd" d="M2 10 12 2l10 8h-3v12H5V10H2Zm8 5v7h4v-7h-4Z"/>',
+  outdoor:'<circle cx="12" cy="7" r="4"/><path d="m12 0 1 2h-2Zm0 14-1-2h2ZM5 7l2-1v2Zm14 0-2 1V6ZM2 21l6-9 4 5 4-3 6 7Z"/>',
+  stroller:'<path d="M3 4h4l3 5h11v3q0 5-5 5h-5q-3 0-4-3L4 6H3Z"/><path d="M12 2a9 9 0 0 1 9 6h-9Z"/><circle cx="10" cy="20" r="2.5"/><circle cx="18" cy="20" r="2.5"/>',
+  noStroller:'<path d="M3 4h4l3 5h11v3q0 5-5 5h-5q-3 0-4-3L4 6H3Z"/><path d="M12 2a9 9 0 0 1 9 6h-9Z"/><circle cx="10" cy="20" r="2.5"/><circle cx="18" cy="20" r="2.5"/><path d="M3 2 22 22" stroke="white" stroke-width="4"/><path d="M3 2 22 22" stroke="currentColor" stroke-width="2"/>'
+ };
+ function cardDetail(icon,value){
+  const line=document.createElement("p");line.className="card-detail";
+  const glyph=document.createElement("span");glyph.className="card-detail-icon";glyph.setAttribute("aria-hidden","true");
+  glyph.innerHTML='<svg viewBox="0 0 24 24" focusable="false" fill="currentColor">'+infoIcons[icon]+'</svg>';
+  const label=document.createElement("span");label.textContent=value;
+  line.append(glyph,label);return line;
+ }
  function render(){
  const age=$("age").value===""?null:Number($("age").value);
  const filtered=searchSpots(spots,{query:$("query").value,category,age,date:selectedDate,indoor:$("indoor").checked,stroller:$("stroller").checked});
@@ -254,8 +274,17 @@ if(typeof document!=="undefined"){
  filtered.forEach(s=>{
  const article=document.createElement("article");article.className="card";
  article.append(categoryPill(s.category));
- const fields=[["h3",s.name,""],["p",s.area+" / "+s.min+"歳〜",""],["p","大人 "+yen(s.adult)+"・子ども "+yen(childPrice(s,age)),""],["p",s.freeUnder?s.freeUnder+"歳未満無料（例）":"年齢別無料設定なし",""],["p","大人1人＋子ども1人："+yen(s.adult+childPrice(s,age)),""],["p",(s.indoor?"屋内":"屋外")+" / "+(s.stroller?"ベビーカー可":"ベビーカー不可"),""]];
- fields.forEach(([tag,value,cls])=>{const el=document.createElement(tag);el.textContent=value;if(cls)el.className=cls;article.append(el);});$("cards").append(article);
+ const heading=document.createElement("h3");heading.textContent=s.name;article.append(heading);
+ article.append(
+  cardDetail("pin",s.area+" / "+s.min+"歳〜"),
+  cardDetail("adult","大人 "+yen(s.adult)),
+  cardDetail("child","子ども "+yen(childPrice(s,age))),
+  cardDetail("free",s.freeUnder?s.freeUnder+"歳未満無料（例）":"年齢別無料設定なし"),
+  cardDetail("family","大人1人＋子ども1人："+yen(s.adult+childPrice(s,age))),
+  cardDetail(s.indoor?"indoor":"outdoor",s.indoor?"屋内":"屋外"),
+  cardDetail(s.stroller?"stroller":"noStroller",s.stroller?"ベビーカー可":"ベビーカー不可")
+ );
+ $("cards").append(article);
  });}
  const jump=()=>{render();$("results").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});};
  $("search").addEventListener("submit",e=>{e.preventDefault();haptic("confirm");jump();});
