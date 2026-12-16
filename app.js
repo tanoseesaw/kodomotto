@@ -78,9 +78,29 @@ function searchSpots(items, {query="", category="", age=null, indoor=false, stro
  return items.filter(s=>(!category||s.category===category)&&(age===null||age>=s.min)&&(!indoor||s.indoor)&&(!stroller||s.stroller)&&tokens.every(t=>t==="無料"?s.adult===0&&s.child===0:t==="雨の日"?s.indoor:[s.name,s.area,s.tags,s.category].join(" ").normalize("NFKC").toLowerCase().includes(t)));
 }
 function childPrice(s, age){return age!==null && age<s.freeUnder?0:s.child;}
-if(typeof module!=="undefined") module.exports={searchSpots,childPrice,spots};
+// Short, optional haptics. Unsupported or blocked devices fail silently.
+function playHaptic(kind="select", device=typeof navigator==="undefined"?null:navigator, enabled=true){
+ if(!enabled || !device || typeof device.vibrate!=="function")return false;
+ const durations={select:10,deselect:6,confirm:16};
+ if(!Object.prototype.hasOwnProperty.call(durations,kind))return false;
+ try{return device.vibrate(durations[kind])===true;}catch{return false;}
+}
+if(typeof module!=="undefined") module.exports={searchSpots,childPrice,spots,playHaptic};
 if(typeof document!=="undefined"){
  const $=id=>document.getElementById(id);
+ const hapticPreference="kodomotto:haptics";
+ let hapticEnabled=true;
+ try{hapticEnabled=localStorage.getItem(hapticPreference)!=="off";}catch{}
+ const hapticToggle=$("haptics-toggle");
+ const supportsHaptics=typeof navigator!=="undefined" && typeof navigator.vibrate==="function";
+ $("haptics-setting").hidden=!supportsHaptics;
+ hapticToggle.checked=hapticEnabled;
+ hapticToggle.addEventListener("change",()=>{
+  hapticEnabled=hapticToggle.checked;
+  try{localStorage.setItem(hapticPreference,hapticEnabled?"on":"off");}catch{}
+  if(!hapticEnabled && supportsHaptics){try{navigator.vibrate(0);}catch{}}
+ });
+ const haptic=kind=>playHaptic(kind,undefined,hapticEnabled);
  const menu=$("menu"),nav=$("nav");
  menu.addEventListener("click",()=>{nav.hidden=!nav.hidden;menu.setAttribute("aria-expanded",String(!nav.hidden));});
  nav.addEventListener("click",e=>{if(e.target.closest("a")){nav.hidden=true;menu.setAttribute("aria-expanded","false");}});
@@ -102,10 +122,10 @@ if(typeof document!=="undefined"){
  fields.forEach(([tag,value,cls])=>{const el=document.createElement(tag);el.textContent=value;if(cls)el.className=cls;article.append(el);});$("cards").append(article);
  });}
  const jump=()=>{render();$("results").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});};
- $("search").addEventListener("submit",e=>{e.preventDefault();jump();});
- document.querySelectorAll("[data-query]").forEach(b=>b.addEventListener("click",()=>{$("query").value=b.dataset.query;jump();}));
- categoryButtons.forEach(b=>b.addEventListener("click",()=>{category=category===b.dataset.category?"":b.dataset.category;render();}));
+ $("search").addEventListener("submit",e=>{e.preventDefault();haptic("confirm");jump();});
+ document.querySelectorAll("[data-query]").forEach(b=>b.addEventListener("click",()=>{haptic("select");$("query").value=b.dataset.query;jump();}));
+ categoryButtons.forEach(b=>b.addEventListener("click",()=>{const deselect=category===b.dataset.category;haptic(deselect?"deselect":"select");category=deselect?"":b.dataset.category;render();}));
  ["age","indoor","stroller"].forEach(id=>$(id).addEventListener("change",render));
- $("reset").addEventListener("click",()=>{category="";$("query").value="";$("age").value="";$("indoor").checked=false;$("stroller").checked=false;render();});
+ $("reset").addEventListener("click",()=>{haptic("deselect");category="";$("query").value="";$("age").value="";$("indoor").checked=false;$("stroller").checked=false;render();});
  render();
 }

@@ -1,7 +1,10 @@
-const {test}=require('node:test');const assert=require('node:assert/strict');const {searchSpots,childPrice,spots}=require('../app.js');
+const {test}=require('node:test');const assert=require('node:assert/strict');const {searchSpots,childPrice,spots,playHaptic}=require('../app.js');
 test('無料は家族双方が無料',()=>assert.equal(searchSpots(spots,{query:'無料'}).length,1));
 test('雨の日は屋内',()=>assert.ok(searchSpots(spots,{query:'雨の日'}).every(s=>s.indoor)));
 test('複合条件',()=>assert.equal(searchSpots(spots,{query:'上野 恐竜',category:'みる',age:3,stroller:true}).length,1));
 test('年齢制限',()=>assert.equal(searchSpots(spots,{category:'つくる',age:2}).length,0));
 test('6歳未満無料、6歳は有料',()=>{assert.equal(childPrice(spots[0],5),0);assert.equal(childPrice(spots[0],6),300);});
 test('該当なし',()=>assert.equal(searchSpots(spots,{query:'zzzz'}).length,0));
+test('haptics uses short distinct pulses',()=>{const calls=[];const device={vibrate(ms){calls.push(ms);return true;}};assert.equal(playHaptic('select',device),true);assert.equal(playHaptic('deselect',device),true);assert.equal(playHaptic('confirm',device),true);assert.deepEqual(calls,[10,6,16]);});
+test('haptics disabled or unsupported',()=>{let calls=0;const device={vibrate(){calls++;return true;}};assert.equal(playHaptic('select',device,false),false);assert.equal(playHaptic('select',{}),false);assert.equal(playHaptic('select',null),false);assert.equal(playHaptic('unknown',device),false);assert.equal(calls,0);});
+test('haptics rejected or throwing does not interrupt interaction',()=>{assert.equal(playHaptic('confirm',{vibrate(){return false;}}),false);assert.equal(playHaptic('confirm',{vibrate(){throw Error('blocked');}}),false);});
