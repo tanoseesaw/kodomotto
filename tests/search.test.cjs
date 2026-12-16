@@ -29,3 +29,5 @@ test("非対応設備は横線で表示",()=>{const {facilityStatus}=require("..
 test("利用可能な設備は丸で表示",()=>{const {facilityStatus}=require("../app.js");assert.equal(facilityStatus(true).label,"〇");assert.equal(facilityStatus("yes").label,"〇");});
 
 test("質問形式の屋内外と気分で絞り込み",()=>{const {guideChoices}=require("../app.js");assert.equal(guideChoices("").length,5);assert.equal(guideChoices("indoor").length,3);assert.equal(guideChoices("outdoor").length,2);assert.equal(searchSpots(spots,{setting:"indoor",mood:"aquarium"}).length,1);assert.equal(searchSpots(spots,{setting:"outdoor",mood:"aquarium"}).length,0);assert.equal(searchSpots(spots,{setting:"indoor",mood:"aquarium",date:"2026-12-16"}).length,0);});
+
+test("施設の距離順と位置なしの登録順",()=>{const {distanceKm,nearbyFacilities,realFacilities}=require("../app.js");assert.equal(distanceKm({lat:35,lon:139},{lat:35,lon:139}),0);assert.equal(distanceKm(null,{lat:35,lon:139}),Infinity);assert.equal(realFacilities.length,10);const items=nearbyFacilities(realFacilities,"amusement",{lat:35.715,lon:139.795});assert.equal(items[0].id,"hanayashiki");assert.equal(nearbyFacilities(realFacilities,"aquarium",null).length,2);});
