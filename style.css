@@ -139,7 +139,7 @@
 .search-modes button:focus-visible,.condition-chip:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .mode-dot{width:7px;height:7px;flex:0 0 7px;background:var(--yellow);border-radius:50%;border:1px solid #a98700}
 .active-search-conditions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.condition-chip{background:#fff5c2;border:1px solid #d5ac00;border-radius:999px;color:var(--ink);font-size:12px;padding:5px 10px;min-height:32px;cursor:pointer}
+.condition-chip{background:#f2f2f2;border:1px solid #d5d5d5;border-radius:999px;color:var(--ink);font-size:12px;padding:5px 10px;min-height:32px;cursor:pointer}
 #date-panel .date-search{margin-bottom:0}
 @media(max-width:350px){.search-modes button{font-size:12px;gap:4px}}
 
