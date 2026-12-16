@@ -109,7 +109,21 @@ if(typeof document!=="undefined"){
  for(let i=0;i<=18;i++){const opt=document.createElement("option");opt.value=String(i);opt.textContent=i+"歳";$("age").append(opt);}
  let category="";
  const yen=n=>n===0?"無料":n.toLocaleString("ja-JP")+"円";
- const categoryButtons=[...document.querySelectorAll("[data-category]")];
+ const categoryButtons=[...document.querySelectorAll(".category[data-category]")];
+ // Reuse the category illustration as a static miniature, never a separate emoji.
+ const categoryIcons=new Map(categoryButtons.map(b=>[b.dataset.category,b.querySelector("svg")]));
+ function categoryPill(name){
+  const pill=document.createElement("span");pill.className="pill";pill.dataset.category=name;
+  const source=categoryIcons.get(name);
+  if(source){
+   const icon=source.cloneNode(true);
+   icon.querySelectorAll("[class]").forEach(el=>el.removeAttribute("class"));
+   icon.setAttribute("class","pill-icon");
+   icon.setAttribute("aria-hidden","true");icon.setAttribute("focusable","false");
+   const iconWrap=document.createElement("span");iconWrap.className="pill-icon-wrap";iconWrap.append(icon);pill.append(iconWrap);
+  }
+  const label=document.createElement("span");label.textContent=name;pill.append(label);return pill;
+ }
  function render(){
  const age=$("age").value===""?null:Number($("age").value);
  const filtered=searchSpots(spots,{query:$("query").value,category,age,indoor:$("indoor").checked,stroller:$("stroller").checked});
@@ -118,7 +132,8 @@ if(typeof document!=="undefined"){
  $("cards").replaceChildren();
  filtered.forEach(s=>{
  const article=document.createElement("article");article.className="card";
- const fields=[["span",s.category,"pill"],["h3",s.name,""],["p",s.area+" / "+s.min+"歳〜",""],["p","大人 "+yen(s.adult)+"・子ども "+yen(childPrice(s,age)),""],["p",s.freeUnder?s.freeUnder+"歳未満無料（例）":"年齢別無料設定なし",""],["p","大人1人＋子ども1人："+yen(s.adult+childPrice(s,age)),""],["p",(s.indoor?"屋内":"屋外")+" / "+(s.stroller?"ベビーカー可":"ベビーカー不可"),""]];
+ article.append(categoryPill(s.category));
+ const fields=[["h3",s.name,""],["p",s.area+" / "+s.min+"歳〜",""],["p","大人 "+yen(s.adult)+"・子ども "+yen(childPrice(s,age)),""],["p",s.freeUnder?s.freeUnder+"歳未満無料（例）":"年齢別無料設定なし",""],["p","大人1人＋子ども1人："+yen(s.adult+childPrice(s,age)),""],["p",(s.indoor?"屋内":"屋外")+" / "+(s.stroller?"ベビーカー可":"ベビーカー不可"),""]];
  fields.forEach(([tag,value,cls])=>{const el=document.createElement(tag);el.textContent=value;if(cls)el.className=cls;article.append(el);});$("cards").append(article);
  });}
  const jump=()=>{render();$("results").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});};
