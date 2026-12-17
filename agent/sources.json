@@ -1,0 +1,10 @@
+[
+  {"id":"dominos","name":"ドミノ・ピザ ピザアカデミー","url":"https://www.dominos.jp/pizza-academy"},
+  {"id":"jal","name":"JAL SKY MUSEUM","url":"https://www.jal.com/ja/kengaku/reservations/"},
+  {"id":"mcdonalds","name":"マックアドベンチャー","url":"https://www.mcdonalds.co.jp/family/adventure/"},
+  {"id":"imperial","name":"帝国ホテル テーブルマナー","url":"https://www.imperialhotel.co.jp/tokyo/restaurant/sal/plan/tablemanners"},
+  {"id":"prince","name":"高輪プリンスホテル キッズイベント","url":"https://www.princehotels.co.jp/takanawa-area/kids_event/"},
+  {"id":"ajinomoto","name":"味の素 川崎工場 親子体験","url":"https://www.ajinomoto.co.jp/kfb/kengaku/kawasaki/tour_cookdo_oyako.html"},
+  {"id":"morinaga","name":"森永製菓 鶴見工場見学","url":"https://www.morinaga.co.jp/factory/tsurumi/indiv.html"},
+  {"id":"kiyoken","name":"崎陽軒 工場見学","url":"https://kiyoken.com/factory/"}
+]

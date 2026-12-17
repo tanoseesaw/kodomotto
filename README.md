@@ -16,3 +16,8 @@ Actions の「Publish site and PR previews」から手動実行も可能。公�
 Node.js 18 以降: node --test tests/search.test.cjs
 
 初期版の検索はキーワード一致とフィルター。全6件は架空サンプル。本番データ、予約、通知、AI検索は未実装。GitHub Pages は試作確認用とし、商用運営は別途ホスティングを検討する。
+
+
+## 公式体験情報の巡回エージェント
+
+[運営・設定ガイド](docs/experience-monitor.md)：公式ページを毎日確認し、変更と予約条件の候補を Actions のレポートとして保存する。公開サイトは自動更新しない。AI抽出はオプション。

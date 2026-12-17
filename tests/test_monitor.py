@@ -1,0 +1,104 @@
+import unittest
+from urllib.robotparser import RobotFileParser
+from agent.collect import (AIExtractor, canonical, collect, discovered_links, evidence_lines,
+                           parse_html, report, validate_candidates, Fetcher)
+
+ROOT = "https://example.org/events"
+DETAIL = "https://example.org/events/family"
+SOURCE = {"id": "sample", "name": "テスト施設", "url": ROOT}
+NOW = "2026-12-17T00:00:00+00:00"
+LATER = "2026-12-18T00:00:00+00:00"
+CONTENT = "親子工作体験\n対象年齢：3歳以上\n保護者同伴\n予約受付：12月20日10時から\n参加費：500円\n開催会場：テスト施設"
+
+class MockFetcher:
+    def __init__(self, pages):
+        self.pages = pages
+        self.calls = []
+
+    def page(self, url):
+        self.calls.append(url)
+        value = self.pages[url]
+        if isinstance(value, Exception):
+            raise value
+        return value
+
+class MockAI:
+    available = True
+    calls = 0
+
+    def extract(self, text):
+        self.calls += 1
+        return validate_candidates([{"title": "親子工作体験", "age": "3歳以上",
+                                     "fees": "9999円"}], text)
+
+class CollectorTests(unittest.TestCase):
+    def test_parser_ignores_scripts_and_nav(self):
+        text, links = parse_html('<html><head><title>head</title></head><nav>menu</nav>'
+                                 '<main><h1>親子工作体験</h1><p>参加費：500円</p>'
+                                 '<a href="/events/family">親子体験</a><script>fake</script></main></html>')
+        self.assertIn("参加費：500円", text)
+        self.assertNotIn("fake", text)
+        self.assertNotIn("menu", text)
+        self.assertEqual(links, [("/events/family", "親子体験")])
+
+    def test_bounded_discovery(self):
+        links = [("https://other.org/event","イベント"), ("http://example.org/event","体験"),
+                 ("/events?q=1","予約"), ("/x.pdf","見学"), ("/events/family#top","親子体験"),
+                 ("/events/second","予約"), ("/events/third","予約")]
+        self.assertEqual(discovered_links(ROOT, links), [DETAIL, "https://example.org/events/second"])
+        with self.assertRaises(ValueError):
+            canonical("https://user:pass@example.org/")
+
+    def test_hallucinations_rejected(self):
+        result = validate_candidates([{"title":"親子工作体験","fees":"無料","age":"3歳以上",
+                                       "dates":"12月20日10時から", "unexpected":"anything"}], CONTENT)
+        self.assertEqual(result,[{"title":"親子工作体験","age":"3歳以上","dates":"12月20日10時から"}])
+        self.assertEqual(validate_candidates([{"title":"架空イベント","age":"3歳以上"}], CONTENT), [])
+        self.assertTrue(any("予約受付" in line for line in evidence_lines(CONTENT)))
+
+    def test_new_unchanged_changed_and_failed(self):
+        ai = MockAI()
+        fetch = MockFetcher({ROOT:(CONTENT, [])})
+        first, checks = collect([SOURCE], {}, fetch, ai, NOW)
+        self.assertEqual(checks[0]["status"], "new")
+        self.assertEqual(first[ROOT]["publication_status"], "candidate")
+        self.assertEqual(ai.calls,1)
+        second, checks = collect([SOURCE], first, fetch, ai, LATER)
+        self.assertEqual(checks[0]["status"],"unchanged")
+        self.assertEqual(ai.calls,1)
+        self.assertEqual(second[ROOT]["checked_at"],LATER)
+        changed, checks = collect([SOURCE], second, MockFetcher({ROOT:(CONTENT+"\n受付終了",[])}), ai, LATER)
+        self.assertEqual(checks[0]["status"],"changed")
+        self.assertEqual(ai.calls,2)
+        stale, checks = collect([SOURCE], changed, MockFetcher({ROOT:ValueError("blocked")}), ai, NOW)
+        self.assertEqual(checks[0]["status"],"error")
+        self.assertTrue(stale[ROOT]["stale"])
+        self.assertEqual(stale[ROOT]["checked_at"],LATER)
+
+    def test_no_api_key_and_later_enable(self):
+        fetch = MockFetcher({ROOT:(CONTENT, [("/events/family","親子体験")]), DETAIL:(CONTENT, [])})
+        first, checks = collect([SOURCE], {}, fetch, AIExtractor(None,None), NOW)
+        self.assertEqual(len(checks),2)
+        self.assertEqual(first[ROOT]["ai_status"],"pending")
+        ai = MockAI()
+        second, checks = collect([SOURCE], first, fetch, ai, LATER)
+        self.assertEqual(ai.calls,2)
+        self.assertEqual(second[ROOT]["ai_status"],"done")
+        self.assertNotIn("9999円", str(second[ROOT]["ai_candidates"]))
+        self.assertIn("AI抽出: 有効",report(second, checks, ai))
+
+    def test_removed_link_retained_stale(self):
+        first, _ = collect([SOURCE], {}, MockFetcher({ROOT:(CONTENT, [("/events/family","体験")]),DETAIL:(CONTENT,[])}), AIExtractor(None,None), NOW)
+        second, _ = collect([SOURCE], first, MockFetcher({ROOT:(CONTENT,[])}), AIExtractor(None,None), LATER)
+        self.assertTrue(second[DETAIL]["stale"])
+
+    def test_robots_denial(self):
+        fetcher=Fetcher(pause=0)
+        rules=RobotFileParser()
+        rules.parse(["User-agent: *","Disallow: /events"])
+        fetcher.rules["example.org"]=rules
+        with self.assertRaisesRegex(ValueError,"robots.txt disallows"):
+            fetcher.page(ROOT)
+
+if __name__ == "__main__":
+    unittest.main()
