@@ -248,8 +248,8 @@
 
 /* Compact pictograms for result-card facts. */
 .card .card-detail{display:flex;align-items:flex-start;gap:6px;line-height:1.55;min-width:0}
-.card-detail-icon{display:flex;align-items:center;justify-content:center;flex:0 0 15px;width:15px;height:20px;color:#171717}
-.card-detail-icon svg{display:block;flex:none;width:15px;height:15px;aspect-ratio:1/1;max-width:none;overflow:hidden}
+.card-detail-icon{display:flex;align-items:center;justify-content:center;flex:0 0 22px;width:22px;height:22px;color:#171717}
+.card-detail-icon svg{display:block;flex:none;width:20px;height:20px;aspect-ratio:1/1;max-width:none;overflow:hidden}
 .card-detail>span:last-child{min-width:0;overflow-wrap:anywhere}
 
 /* Put the region chooser in the question, with no duplicate line above. */
@@ -304,3 +304,21 @@
 .experience-card .special-link{display:block;margin:7px 0;font-size:.88rem}
 .special-shortcut{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 @media(max-width:540px){#cards,#booking-cards{grid-template-columns:minmax(0,1fr)}}
+
+/* Shared icon column aligns even when detail labels wrap. */
+.experience-card .card-detail{gap:8px;align-items:flex-start}
+.experience-card .card-detail>span:last-child{line-height:22px}
+
+/* Two cross-cutting interests, with their own distinct category colours. */
+:root{--orange:#f28a18;--purple:#8253d8}
+[data-category="どうぶつ"]{--category-color:var(--orange);--category-tint:#fff0dc;--category-edge:#c86c08;--category-text:var(--ink);--category-selected:#ffe3bc;--selected-edge:#e78b28}
+[data-category="のりもの"]{--category-color:var(--purple);--category-tint:#f1e9ff;--category-edge:#7041bf;--category-text:var(--ink);--category-selected:#e5d8ff;--selected-edge:#a88ae4}
+.categories{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:650px){.categories{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card-category-tags{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+.category .elephant-ear{transform-box:fill-box;transform-origin:80% 50%}
+.category-reacting .elephant-ear{animation:tap-elephant 720ms var(--ease) both}
+.category-reacting .train-body{animation:tap-train 720ms var(--ease) both}
+@keyframes tap-elephant{0%,100%{transform:rotate(0)}30%{transform:rotate(-9deg)}65%{transform:rotate(6deg)}}
+@keyframes tap-train{0%,100%{transform:translateX(0)}30%{transform:translateX(7px)}66%{transform:translateX(-3px)}}
+@media(prefers-reduced-motion:reduce){.category-reacting .elephant-ear,.category-reacting .train-body{animation:none!important}}

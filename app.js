@@ -10,11 +10,14 @@ const facilities={
  galax:{area:"西新井",facility:"ギャラクシティ",accessUrl:"https://www.galaxcity.jp/faq/"},
  tnm:{area:"上野",facility:"東京国立博物館",diaper:true,stroller:true,accessUrl:"https://www.tnm.jp/modules/r_free_page/index.php?id=2670&lang=ja"},
  ariake:{area:"有明",facility:"有明ガーデン"},
- hikari:{area:"練馬・光が丘",facility:"光が丘区民センター",indoor:true}
+ hikari:{area:"練馬・光が丘",facility:"光が丘区民センター",indoor:true},
+ uenozoo:{area:"上野",facility:"上野動物園",indoor:false,stroller:true,diaper:true,accessUrl:"https://www.tokyo-zoo.net/ueno/visitor-info/infant-care/index.html"},
+ subway:{area:"葛西",facility:"地下鉄博物館",indoor:true,stroller:true,diaper:true,accessUrl:"https://chikahaku.jp/about/faq.html"},
+ tobumuseum:{area:"東向島",facility:"東武博物館",indoor:true,diaper:true,accessUrl:"https://www.tobu.co.jp/museum/recommend/forkids/"}
 };
 const records=[
  {id:"kahaku-standing",facilityId:"kahaku",name:"国立科学博物館（常設展）",category:"みる・きく",tags:"恐竜 科学 博物館",min:0,ageLabel:"年齢制限なし",adultLabel:"630円",childLabel:"高校生以下無料",freeAge:"高校生以下",booking:{state:"unknown",method:"利用案内を確認"},source:"https://www.kahaku.go.jp/riyou/nyukan-annai/"},
- {id:"kasai-aquarium",facilityId:"kasai",name:"葛西臨海水族園",category:"みる・きく",tags:"水族館 魚 ペンギン",min:0,ageLabel:"年齢制限なし",adultLabel:"700円",childLabel:"中学生250円（都内在住・在学は無料）",freeAge:"小学生以下無料",booking:{state:"unknown",method:"利用案内を確認"},source:"https://www.tokyo-zoo.net/kasai/plan_your_visit/tickets/index.html"},
+ {id:"kasai-aquarium",facilityId:"kasai",name:"葛西臨海水族園",category:"みる・きく",topics:["どうぶつ"],tags:"水族館 魚 さかな ペンギン",min:0,ageLabel:"年齢制限なし",adultLabel:"700円",childLabel:"中学生250円（都内在住・在学は無料）",freeAge:"小学生以下無料",booking:{state:"unknown",method:"利用案内を確認"},source:"https://www.tokyo-zoo.net/kasai/plan_your_visit/tickets/index.html"},
  {id:"water-museum",facilityId:"water",name:"東京都水の科学館",category:"みる・きく",tags:"水 科学 博物館",adultLabel:"無料",childLabel:"無料",freeAge:"全員無料",familyFree:true,booking:{state:"unknown",method:"利用案内を確認"},source:"https://www.mizunokagaku.jp/about/"},
  {id:"toy-museum",facilityId:"toy",name:"東京おもちゃ美術館",category:"あそぶ",tags:"木のおもちゃ 室内遊び場",min:0,ageLabel:"乳児から",adultLabel:"前売1,200円／当日1,500円",childLabel:"前売900円／当日1,100円（6か月〜小学生）",freeAge:"6か月未満無料",booking:{state:"unknown",method:"前売・当日券の案内を確認"},source:"https://www.art-play.or.jp/ttm/info/"},
  {id:"ueno-park",facilityId:"ueno",name:"上野恩賜公園",category:"あそぶ",tags:"公園 のんびり 散歩",min:0,ageLabel:"年齢制限なし",adultLabel:"無料（一部施設は有料）",childLabel:"無料（一部施設は有料）",freeAge:"公園入園無料",familyFree:true,alwaysOpen:true,booking:{state:"none",method:"公園入園は予約不要"},source:"https://www.tokyo-park.or.jp/park/ueno/"},
@@ -23,8 +26,11 @@ const records=[
  {id:"galax-cook-jan",facilityId:"galax",name:"親子料理 大根のつかいきり",category:"あじわう",tags:"料理 食育 親子",min:2,max:4,ageLabel:"2〜4歳と保護者",indoor:true,adultLabel:"個別内訳なし",childLabel:"個別内訳なし",note:"公式の参加費：1,200円",dates:["2027-01-21"],time:"10:30〜13:00",booking:{state:"scheduled",method:"事前申込",openDate:"2026-12-19",expiresOn:"2027-01-21"},source:"https://galaxcity.jp/future-creation-hall/event/20270121-009374.html"},
  {id:"galax-exercise-jan",facilityId:"galax",name:"Let's おやこ☆ビクス",category:"あそぶ",tags:"運動 体操 親子",min:1,max:2,ageLabel:"1〜2歳と保護者",indoor:true,adultLabel:"無料",childLabel:"無料",familyFree:true,freeAge:"全員無料",dates:["2027-01-26"],time:"13:30〜14:30",booking:{state:"scheduled",method:"事前申込（開始日は電話のみ）",openDate:"2026-12-20",expiresOn:"2027-01-26"},source:"https://galaxcity.jp/future-creation-hall/event/20270126-009342.html"},
  {id:"tnm-kids",facilityId:"tnm",name:"トーハク プチ・キッズデー",category:"みる・きく",tags:"博物館 美術 赤ちゃん 親子",min:0,max:14,ageLabel:"0歳〜中学生と保護者",dates:["2026-12-20","2027-01-24","2027-02-28","2027-03-28"],adultLabel:"公式案内を確認",childLabel:"公式案内を確認",booking:{state:"unknown",method:"各催しの参加方法を確認"},source:"https://www.tnm.jp/modules/r_event/index.php?cid=15&controller=list&lang=ja"},
- {id:"fire-dezome-2027",facilityId:"ariake",name:"東京消防出初式 広報展示",category:"みる・きく",tags:"のりもの はたらくくるま 消防車 はしご車 救急車 乗車 防災",ageLabel:"乗車の年齢条件は公式確認",adultLabel:"展示無料",childLabel:"展示無料",freeAge:"展示無料（乗車条件は要確認）",familyFree:true,dates:["2027-01-06"],time:"10:00〜15:00",booking:{state:"lottery",method:"はしご車乗車は当日抽選（参加保証なし）"},note:"車両展示・はしご車乗車体験。別会場の式典とは異なります。乗車条件・写真撮影可否は公式確認。",source:"https://ariake.shopping-sumitomo-rd.com/event/6220/",extraUrl:"https://www.bousaishikai.jp/event/view/1060"},
- {id:"hikarigaoka-police-2027",facilityId:"hikari",name:"110番の日 ミニミニ警察博物館",category:"みる・きく",tags:"警察 お仕事 制服 指紋 体験",ageLabel:"制服は身長100〜140cm",adultLabel:"無料",childLabel:"無料",familyFree:true,freeAge:"全員無料",dates:["2027-01-07"],time:"10:00〜12:00",booking:{state:"none",method:"事前予約不要（指紋採取は先着50人）"},note:"制服試着・ピーポくんとの撮影。パトカー・白バイの乗車告知は未確認。",source:"https://www.keishicho.metro.tokyo.lg.jp/about_mpd/shokai/ichiran/kankatsu/hikarigaoka/about_ps/110_mini.html"}
+ {id:"fire-dezome-2027",facilityId:"ariake",name:"東京消防出初式 広報展示",category:"みる・きく",topics:["のりもの"],tags:"のりもの はたらくくるま 消防車 はしご車 救急車 乗車 防災",ageLabel:"乗車の年齢条件は公式確認",adultLabel:"展示無料",childLabel:"展示無料",freeAge:"展示無料（乗車条件は要確認）",familyFree:true,dates:["2027-01-06"],time:"10:00〜15:00",booking:{state:"lottery",method:"はしご車乗車は当日抽選（参加保証なし）"},note:"車両展示・はしご車乗車体験。別会場の式典とは異なります。乗車条件・写真撮影可否は公式確認。",source:"https://ariake.shopping-sumitomo-rd.com/event/6220/",extraUrl:"https://www.bousaishikai.jp/event/view/1060"},
+ {id:"hikarigaoka-police-2027",facilityId:"hikari",name:"110番の日 ミニミニ警察博物館",category:"みる・きく",tags:"警察 お仕事 制服 指紋 体験",ageLabel:"制服は身長100〜140cm",adultLabel:"無料",childLabel:"無料",familyFree:true,freeAge:"全員無料",dates:["2027-01-07"],time:"10:00〜12:00",booking:{state:"none",method:"事前予約不要（指紋採取は先着50人）"},note:"制服試着・ピーポくんとの撮影。パトカー・白バイの乗車告知は未確認。",source:"https://www.keishicho.metro.tokyo.lg.jp/about_mpd/shokai/ichiran/kankatsu/hikarigaoka/about_ps/110_mini.html"},
+ {id:"ueno-zoo",facilityId:"uenozoo",name:"上野動物園",category:"みる・きく",topics:["どうぶつ"],tags:"動物園 動物 どうぶつ 生き物",min:0,ageLabel:"乳幼児も入園可",adultLabel:"600円",childLabel:"中学生200円（都内在住・在学は無料）",freeAge:"小学6年生まで無料",booking:{state:"none",method:"通常の入園券（個人）"},note:"主に屋外、一部屋内展示。",source:"https://www.tokyo-zoo.net/ueno/visitor-info/tickets/"},
+ {id:"subway-museum",facilityId:"subway",name:"地下鉄博物館",category:"みる・きく",topics:["のりもの"],tags:"地下鉄 電車 鉄道 車両 博物館 運転シミュレーター",min:0,ageLabel:"乳児も入館可",adultLabel:"220円",childLabel:"4歳〜中学生100円",freeAge:"4歳未満無料",booking:{state:"unknown",method:"入館・体験の案内を公式確認"},source:"https://chikahaku.jp/about/"},
+ {id:"tobu-museum",facilityId:"tobumuseum",name:"東武博物館",category:"みる・きく",topics:["のりもの"],tags:"鉄道 電車 バス SL 博物館 シミュレーター",min:0,ageLabel:"乳幼児も入館可",adultLabel:"200円",childLabel:"4歳〜中学生100円",freeAge:"4歳未満無料",booking:{state:"unknown",method:"入館・体験の案内を公式確認"},source:"https://www.tobu.co.jp/museum/guide/open/"}
 ];
 const spots=records.map(r=>({...facilities[r.facilityId],checked:"2026-12-18",status:"active",...r}));
 function tokyoDateKey(now=new Date()){
@@ -64,10 +70,12 @@ function matchesDate(spot,date){
  if(Array.isArray(spot.dates))return spot.dates.includes(date);
  return spot.alwaysOpen===true;
 }
+// Activity categories remain independent of overlapping interests.
+function matchesCategory(spot,selection){return !selection||spot.category===selection||(spot.topics||[]).includes(selection);}
 function searchSpots(items,{query="",category="",age=null,indoor=false,stroller=false,diaper=false,ready=false,date="",now=new Date()}={}){
  const today=tokyoDateKey(now);
  const tokens=query.normalize("NFKC").toLowerCase().trim().split(/\s+/u).filter(Boolean);
- return items.filter(s=>isVisible(s,now)&&(!date||date>=today)&&matchesDate(s,date)&&(!category||s.category===category)&&(age===null||(Number.isInteger(s.min)&&age>=s.min&&(s.max===undefined||age<=s.max)))&&(!indoor||s.indoor===true)&&(!stroller||s.stroller===true)&&(!diaper||s.diaper===true)&&(!ready||["none","open"].includes(bookingStatus(s,now).kind))&&tokens.every(t=>t==="無料"?s.familyFree===true:t==="雨の日"?s.indoor===true:[s.name,s.area,s.facility,s.tags,s.category].join(" ").normalize("NFKC").toLowerCase().includes(t)));
+ return items.filter(s=>isVisible(s,now)&&(!date||date>=today)&&matchesDate(s,date)&&matchesCategory(s,category)&&(age===null||(Number.isInteger(s.min)&&age>=s.min&&(s.max===undefined||age<=s.max)))&&(!indoor||s.indoor===true)&&(!stroller||s.stroller===true)&&(!diaper||s.diaper===true)&&(!ready||["none","open"].includes(bookingStatus(s,now).kind))&&tokens.every(t=>t==="無料"?s.familyFree===true:t==="雨の日"?s.indoor===true:[s.name,s.area,s.facility,s.tags,s.category,...(s.topics||[])].join(" ").normalize("NFKC").toLowerCase().includes(t)));
 }
 function bookingAnnouncements(items,now=new Date()){
  return items.filter(s=>isVisible(s,now)&&s.booking?.openDate).sort((a,b)=>a.booking.openDate.localeCompare(b.booking.openDate)||a.id.localeCompare(b.id));
@@ -79,7 +87,23 @@ function playHaptic(kind="select", device=typeof navigator==="undefined"?null:na
  if(!Object.prototype.hasOwnProperty.call(durations,kind))return false;
  try{return device.vibrate(durations[kind])===true;}catch{return false;}
 }
-if(typeof module!=="undefined") module.exports={searchSpots,spots,facilities,records,playHaptic,tokyoDateKey,dateChoices,matchesDate,isVisible,bookingStatus,bookingAnnouncements,jpDate};
+// Monochrome public-signage-inspired interface pictograms. Original SVGs,
+// not reproductions of certified JIS symbols. All share a 24-unit square.
+const infoIcons=Object.freeze({
+ pin:'<path fill-rule="evenodd" d="M12 1.5a8.5 8.5 0 0 0-8.5 8.5c0 5 6 10.6 8.5 12.5 2.5-1.9 8.5-7.5 8.5-12.5A8.5 8.5 0 0 0 12 1.5Zm0 5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/>',
+ adult:'<circle cx="12" cy="4.35" r="2.85"/><path d="M8.2 8.1h7.6c1.7 0 2.7 1.3 2.7 3v5.2h-2.1v-5.1h-1.1v11.3h-2.7v-7.2h-1.2v7.2H8.7V11.2H7.6v5.1H5.5v-5.2c0-1.7 1-3 2.7-3Z"/>',
+ child:'<circle cx="12" cy="7.2" r="3.25"/><path d="M8.8 11.5h6.4a2.7 2.7 0 0 1 2.7 2.7v3.5h-2.5v-3.3h-.9v8.1h-2.2v-5.1h-.6v5.1H9.5v-8.1h-.9v3.3H6.1v-3.5a2.7 2.7 0 0 1 2.7-2.7Z"/>',
+ free:'<path fill-rule="evenodd" d="M2 2.5h10.1L22 12.4l-9.7 9.7L2 11.8V2.5Zm5.1 2.9a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5Z"/>',
+ indoor:'<path fill-rule="evenodd" d="M1.5 10.8 12 2l10.5 8.8h-3v11.1h-15V10.8h-3ZM9 14v7.9h6V14H9Z"/>',
+ outdoor:'<circle cx="18.5" cy="5.5" r="3.5"/><path d="M7.5 1.5 1.5 10h3L.5 16h5.7v4H1v2h22v-2H8.8v-4h5.7l-4-6h3L7.5 1.5Z"/>',
+ indoorOutdoor:'<path fill-rule="evenodd" d="m.7 11 7.2-6 7.2 6h-2v10H2.7V11h-2Zm5.3 3v7h3.8v-7H6Z"/><path d="m18.5 3-4.5 7h2.2l-3 4.5h4.2V20h2.2v-5.5h4.1l-3-4.5H23l-4.5-7ZM1.5 20h21v2h-21z"/>',
+ stroller:'<path d="M1.1 3h4l3.8 7.2h13.3v2.6c0 3.5-3.3 5.9-7 5.9h-1.5c-3.1 0-5.4-1.7-6.5-4.3L3.9 5.3H1.1z"/><path d="M12.2 1a10 10 0 0 1 10 7.5h-10Z"/><circle cx="10.1" cy="21.1" r="1.9"/><circle cx="18.6" cy="21.1" r="1.9"/>',
+ diaper:'<circle cx="14.7" cy="3.6" r="2.45"/><path d="M16.7 6c1 .2 1.7 1 2.4 1.8l3.1 4.1c.8 1 .9 2.2.6 3.6l-1.6 7.1h-3.1l.4-10.1-2.1-1.7c-.4 1.1-1 1.6-2.1 1.9l-4.1 1.3-.9-2.3 4.2-1.7V8.6c0-1.3.9-2.9 3.2-2.6Z"/><circle cx="3.55" cy="15.3" r="2.05"/><path d="m6.3 13.2 2.2.4-.4 2.7h1.5l-.3-1.8 3.6-1.5 1 2.1-1.5.8.7 1c.8 1.2-.1 2.2-1.4 2.2H6.1a1 1 0 0 1-1-1.3l1.2-4.6Z"/><path d="M1 19.8h13.3V22H1z"/>',
+ calendar:'<path fill-rule="evenodd" d="M4 3h2V1h2v2h8V1h2v2h2a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 6v11h16V9H4Z"/><path d="M6 11h3v3H6zm5 0h3v3h-3zm5 0h2v3h-2zM6 16h3v2H6zm5 0h3v2h-3z"/>',
+ ticket:'<path fill-rule="evenodd" d="M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6V5Zm14 2v2h2V7h-2Zm0 4v2h2v-2h-2Zm0 4v2h2v-2h-2Z"/>'
+});
+function indoorIcon(indoor){return indoor===true?"indoor":indoor===false?"outdoor":"indoorOutdoor";}
+if(typeof module!=="undefined") module.exports={searchSpots,spots,facilities,records,playHaptic,tokyoDateKey,dateChoices,matchesDate,isVisible,bookingStatus,bookingAnnouncements,jpDate,infoIcons,indoorIcon,matchesCategory};
 if(typeof document!=="undefined"){
  const $=id=>document.getElementById(id);
  // A decorative mascot sleeps after 30 seconds without interaction.
@@ -225,21 +249,10 @@ if(typeof document!=="undefined"){
  }
  
  // Original monochrome pictograms; the accompanying text carries the meaning.
- const infoIcons={
-  pin:'<path fill-rule="evenodd" d="M12 2a8 8 0 0 0-8 8c0 5 6 10 8 12 2-2 8-7 8-12a8 8 0 0 0-8-8Zm0 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/>',
-  adult:'<circle cx="12" cy="4.1" r="3"/><path d="M9 8.5h6a3 3 0 0 1 3 3V16h-2.5v6.5h-3V16h-1v6.5h-3V16H6v-4.5a3 3 0 0 1 3-3Z"/>',
-  child:'<circle cx="12" cy="9" r="3.25"/><path d="M10 13.5h4a2.5 2.5 0 0 1 2.5 2.5v3h-2v3.5h-2V19h-1v3.5h-2V19h-2v-3a2.5 2.5 0 0 1 2.5-2.5Z"/>',
-  free:'<path fill-rule="evenodd" d="M3 3h10l9 9-10 10-9-9V3Zm5 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/>',
-  family:'<circle cx="7" cy="4" r="2.8"/><circle cx="18" cy="9" r="2.5"/><path d="M4 8h6q2 0 2 2v5h-3v8H5v-8H2v-5q0-2 2-2Zm12 5h4q2 0 2 2v3h-2v5h-3v-5h-3v-3q0-2 2-2Z"/>',
-  indoor:'<path fill-rule="evenodd" d="M2 10 12 2l10 8h-3v12H5V10H2Zm8 5v7h4v-7h-4Z"/>',
-  outdoor:'<circle cx="12" cy="7" r="4"/><path d="m12 0 1 2h-2Zm0 14-1-2h2ZM5 7l2-1v2Zm14 0-2 1V6ZM2 21l6-9 4 5 4-3 6 7Z"/>',
-  stroller:'<path d="M3 4h4l3 5h11v3q0 5-5 5h-5q-3 0-4-3L4 6H3Z"/><path d="M12 2a9 9 0 0 1 9 6h-9Z"/><circle cx="10" cy="20" r="2.5"/><circle cx="18" cy="20" r="2.5"/>',
-  noStroller:'<path d="M3 4h4l3 5h11v3q0 5-5 5h-5q-3 0-4-3L4 6H3Z"/><path d="M12 2a9 9 0 0 1 9 6h-9Z"/><circle cx="10" cy="20" r="2.5"/><circle cx="18" cy="20" r="2.5"/><path d="M3 2 22 22" stroke="white" stroke-width="4"/><path d="M3 2 22 22" stroke="currentColor" stroke-width="2"/>'
- };
- function cardDetail(icon,value){
-  const line=document.createElement("p");line.className="card-detail";
+ function cardDetail(icon,value,extraClass=""){
+  const line=document.createElement("p");line.className="card-detail"+(extraClass?" "+extraClass:"");
   const glyph=document.createElement("span");glyph.className="card-detail-icon";glyph.setAttribute("aria-hidden","true");
-  glyph.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" focusable="false" fill="currentColor">'+infoIcons[icon]+'</svg>';
+  glyph.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" focusable="false" fill="currentColor">'+infoIcons[icon]+'</svg>';
   const label=document.createElement("span");label.textContent=value;
   line.append(glyph,label);return line;
  }
@@ -263,18 +276,19 @@ if(typeof document!=="undefined"){
  }
  function makeCard(s,now,bookingOnly=false){
   const article=document.createElement("article");article.className="card experience-card";
-  article.append(categoryPill(s.category));
+  const tagRow=document.createElement("div");tagRow.className="card-category-tags";
+  tagRow.append(categoryPill(s.category),...(s.topics||[]).map(categoryPill));article.append(tagRow);
   const heading=document.createElement("h3");heading.textContent=s.name;article.append(heading);
   article.append(cardDetail("pin",s.area+" / "+(s.ageLabel||"対象年齢未確認")),bookingLine(s,now));
-  if(bookingStart(s))article.append(line(bookingStart(s),"booking-start"));
-  article.append(line((s.dates?"開催：":"日程：")+eventDates(s,now)));
+  if(bookingStart(s))article.append(cardDetail("ticket",bookingStart(s),"booking-start"));
+  article.append(cardDetail("calendar",(s.dates?"開催：":"日程：")+eventDates(s,now)));
   if(s.booking?.method)article.append(line(s.booking.method));
   if(!bookingOnly){
    article.append(cardDetail("adult","大人 "+(s.adultLabel||"未確認")),cardDetail("child","子ども "+(s.childLabel||"未確認")),
     cardDetail("free","無料条件："+(s.freeAge||"未確認")),
-    cardDetail(s.indoor===false?"outdoor":"indoor",s.indoor===true?"屋内":s.indoor===false?"屋外":"屋内外：未確認"),
+    cardDetail(indoorIcon(s.indoor),s.indoor===true?"屋内":s.indoor===false?"屋外":"屋内外：未確認"),
     cardDetail("stroller","ベビーカー："+(s.strollerNote||(s.stroller===true?"可":s.stroller===false?"不可":"未確認"))),
-    cardDetail("family","オムツ交換台："+(s.diaper===true?"あり":s.diaper===false?"なし":"未確認")));
+    cardDetail("diaper","オムツ交換台："+(s.diaper===true?"あり":s.diaper===false?"なし":"未確認")));
    if(s.note)article.append(line(s.note));
   }
   article.append(line("公式情報確認："+jpDate(s.checked),"experience-checked"),sourceLink(s.source,"公式情報・予約を確認"));

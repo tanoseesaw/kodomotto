@@ -1,5 +1,5 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');
-const {searchSpots,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate,isVisible,bookingStatus,bookingAnnouncements}=require('../app.js');
+const {infoIcons,indoorIcon,matchesCategory,searchSpots,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate,isVisible,bookingStatus,bookingAnnouncements}=require('../app.js');
 const now=new Date('2026-12-18T09:00:00+09:00');
 const search=opts=>searchSpots(spots,{now,...opts});
 const byId=id=>spots.find(s=>s.id===id);
@@ -34,3 +34,9 @@ test('date choices cross month and year boundaries',()=>assert.deepEqual(dateCho
 test('date filters combine with category',()=>{assert.equal(search({category:'つくる',date:'2026-12-18'}).length,0);assert.equal(search({category:'つくる',date:'2026-12-19'}).length,1);});
 test('unknown schedule is not assumed to be open',()=>{assert.equal(matchesDate({},'2026-12-16'),false);assert.equal(matchesDate({},''),true);assert.equal(matchesDate({dates:['2026-12-16']},'2026-12-16'),true);});
 test('all records have unique ids, official HTTPS source, checked date and separate facility id',()=>{assert.equal(new Set(spots.map(s=>s.id)).size,spots.length);for(const s of spots){assert.match(s.source,/^https:\/\//);assert.match(s.checked,/^\d{4}-\d{2}-\d{2}$/);assert.ok(s.facilityId);}});
+
+test('information pictograms use dedicated monochrome diaper, calendar and ticket symbols',()=>{assert.equal(new Set(Object.values(infoIcons)).size,Object.keys(infoIcons).length);for(const icon of ['pin','adult','child','free','indoor','outdoor','indoorOutdoor','stroller','diaper','calendar','ticket']) {assert.ok(infoIcons[icon]); assert.match(infoIcons[icon],/^<(circle|path) /); assert.doesNotMatch(infoIcons[icon],/fill="(?!none|currentColor)|stroke="(?!currentColor)/);}assert.ok(infoIcons.diaper.includes('<circle'));});
+test('unknown indoor/outdoor does not use a confirmed indoor icon',()=>{assert.equal(indoorIcon(true),'indoor');assert.equal(indoorIcon(false),'outdoor');assert.equal(indoorIcon(undefined),'indoorOutdoor');assert.equal(indoorIcon(null),'indoorOutdoor');});
+
+test('興味の入口は主カテゴリーと横断し、水族館・動物園の両方を表示',()=>{const animals=search({category:'どうぶつ'});assert.ok(animals.some(s=>s.id==='kasai-aquarium'));assert.ok(animals.some(s=>s.id==='ueno-zoo'));assert.ok(animals.every(s=>s.topics.includes('どうぶつ')));assert.ok(animals.every(s=>s.category==='みる・きく'));assert.ok(search({category:'どうぶつ',query:'さかな'}).some(s=>s.id==='kasai-aquarium'));});
+test('のりものは車両展示と鉄道施設を含み、車両が未確認の警察イベントは含めない',()=>{const vehicles=search({category:'のりもの'});for(const id of ['fire-dezome-2027','tobu-museum','subway-museum'])assert.ok(vehicles.some(s=>s.id===id));assert.ok(!vehicles.some(s=>s.id==='hikarigaoka-police-2027'));assert.ok(search({category:'のりもの',diaper:true}).every(s=>s.diaper===true));assert.ok(search({category:'のりもの',date:'2027-01-06'}).some(s=>s.id==='fire-dezome-2027'));assert.equal(matchesCategory({},'のりもの'),false);});
