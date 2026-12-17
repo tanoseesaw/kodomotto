@@ -316,9 +316,12 @@
 .categories{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:650px){.categories{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .card-category-tags{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
-.category .elephant-ear{transform-box:fill-box;transform-origin:80% 50%}
-.category-reacting .elephant-ear{animation:tap-elephant 720ms var(--ease) both}
+/* The trunk pivots inside the head so its base remains connected. The ear,
+   body and eyes remain still; search-result miniatures are not animated. */
+.category .elephant-trunk{transform-box:fill-box;transform-origin:20% 5%;animation:elephant-trunk-idle 5.2s ease-in-out infinite}
+.category-reacting .elephant-trunk{animation:tap-elephant-trunk 720ms ease-in-out both}
+@keyframes elephant-trunk-idle{0%,30%,100%{transform:rotate(0)}48%{transform:rotate(-8deg)}65%{transform:rotate(7deg)}82%{transform:rotate(-4deg)}}
+@keyframes tap-elephant-trunk{0%,100%{transform:rotate(0)}28%{transform:rotate(-16deg)}64%{transform:rotate(12deg)}}
 .category-reacting .train-body{animation:tap-train 720ms var(--ease) both}
-@keyframes tap-elephant{0%,100%{transform:rotate(0)}30%{transform:rotate(-9deg)}65%{transform:rotate(6deg)}}
 @keyframes tap-train{0%,100%{transform:translateX(0)}30%{transform:translateX(7px)}66%{transform:translateX(-3px)}}
-@media(prefers-reduced-motion:reduce){.category-reacting .elephant-ear,.category-reacting .train-body{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.category .elephant-trunk,.category-reacting .elephant-trunk,.category-reacting .train-body{animation:none!important;transform:none}}
