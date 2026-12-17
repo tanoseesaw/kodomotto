@@ -1,10 +1,203 @@
 [
-  {"id":"dominos","name":"ドミノ・ピザ ピザアカデミー","url":"https://www.dominos.jp/pizza-academy"},
-  {"id":"jal","name":"JAL SKY MUSEUM","url":"https://www.jal.com/ja/kengaku/reservations/"},
-  {"id":"mcdonalds","name":"マックアドベンチャー","url":"https://www.mcdonalds.co.jp/family/adventure/"},
-  {"id":"imperial","name":"帝国ホテル テーブルマナー","url":"https://www.imperialhotel.co.jp/tokyo/restaurant/sal/plan/tablemanners"},
-  {"id":"prince","name":"高輪プリンスホテル キッズイベント","url":"https://www.princehotels.co.jp/takanawa-area/kids_event/"},
-  {"id":"ajinomoto","name":"味の素 川崎工場 親子体験","url":"https://www.ajinomoto.co.jp/kfb/kengaku/kawasaki/tour_cookdo_oyako.html"},
-  {"id":"morinaga","name":"森永製菓 鶴見工場見学","url":"https://www.morinaga.co.jp/factory/tsurumi/indiv.html"},
-  {"id":"kiyoken","name":"崎陽軒 工場見学","url":"https://kiyoken.com/factory/"}
+  {
+    "id": "dominos",
+    "name": "ドミノ・ピザ ピザアカデミー",
+    "url": "https://www.dominos.jp/pizza-academy"
+  },
+  {
+    "id": "jal",
+    "name": "JAL SKY MUSEUM",
+    "url": "https://www.jal.com/ja/kengaku/reservations/"
+  },
+  {
+    "id": "mcdonalds",
+    "name": "マックアドベンチャー",
+    "url": "https://www.mcdonalds.co.jp/family/adventure/"
+  },
+  {
+    "id": "imperial",
+    "name": "帝国ホテル テーブルマナー",
+    "url": "https://www.imperialhotel.co.jp/tokyo/restaurant/sal/plan/tablemanners"
+  },
+  {
+    "id": "prince",
+    "name": "高輪プリンスホテル キッズイベント",
+    "url": "https://www.princehotels.co.jp/takanawa-area/kids_event/"
+  },
+  {
+    "id": "ajinomoto",
+    "name": "味の素 川崎工場 親子体験",
+    "url": "https://www.ajinomoto.co.jp/kfb/kengaku/kawasaki/tour_cookdo_oyako.html"
+  },
+  {
+    "id": "morinaga",
+    "name": "森永製菓 鶴見工場見学",
+    "url": "https://www.morinaga.co.jp/factory/tsurumi/indiv.html"
+  },
+  {
+    "id": "kiyoken",
+    "name": "崎陽軒 工場見学",
+    "url": "https://kiyoken.com/factory/"
+  },
+  {
+    "id": "taito",
+    "name": "台東区イベント",
+    "url": "https://www.city.taito.lg.jp/event/index.html",
+    "vehicle_focus": true,
+    "max_links": 2
+  },
+  {
+    "id": "mpd",
+    "name": "警視庁 イベント",
+    "url": "https://www.keishicho.metro.tokyo.lg.jp/about_mpd/welcome/event_koshu/event/event/index.html",
+    "vehicle_focus": true,
+    "max_links": 2
+  },
+  {
+    "id": "tfd",
+    "name": "東京消防庁 出初式",
+    "url": "https://www.tfd.metro.tokyo.lg.jp/inf/dezome/index.html",
+    "vehicle_focus": true,
+    "max_links": 2
+  },
+  {
+    "id": "toei-bus",
+    "name": "都営バス",
+    "url": "https://www.kotsu.metro.tokyo.jp/bus/",
+    "vehicle_focus": true,
+    "max_links": 2
+  },
+  {
+    "id": "toei-news",
+    "name": "東京都交通局 新着情報",
+    "url": "https://www.kotsu.metro.tokyo.jp/pickup_information/news/",
+    "vehicle_focus": true,
+    "max_links": 2
+  },
+  {
+    "id": "metro",
+    "name": "東京メトロ トピックス・ニュース",
+    "url": "https://www.tokyometro.jp/index.html?hl=ja-JP",
+    "vehicle_focus": true,
+    "max_links": 2
+  },
+  {
+    "id": "jreast",
+    "name": "JR東日本 イベント",
+    "url": "https://event.jreast.co.jp/prd/cid01/",
+    "vehicle_focus": true,
+    "max_links": 2
+  },
+  {
+    "id": "tobu",
+    "name": "東武鉄道",
+    "url": "https://www.tobu.co.jp/railway/",
+    "vehicle_focus": true,
+    "max_links": 2
+  },
+  {
+    "id": "keio",
+    "name": "京王電鉄 ニュース",
+    "url": "https://www.keio.co.jp/news/update/recommend/news_all.html",
+    "vehicle_focus": true,
+    "max_links": 2
+  },
+  {
+    "id": "galax",
+    "name": "ギャラクシティ 体験",
+    "url": "https://www.galaxcity.jp/future-creation-hall/",
+    "vehicle_focus": false,
+    "max_links": 2
+  },
+  {
+    "id": "compass",
+    "name": "科博 コンパス予約",
+    "url": "https://web.kahaku.go.jp/learning/compass/ticket.php",
+    "vehicle_focus": false,
+    "max_links": 0
+  },
+  {
+    "id": "tnm",
+    "name": "東京国立博物館 キッズイベント",
+    "url": "https://www.tnm.jp/modules/r_event/index.php?cid=15&controller=list&lang=ja",
+    "vehicle_focus": false,
+    "max_links": 0
+  },
+  {
+    "id": "fire-ariake",
+    "name": "東京消防出初式 広報展示",
+    "url": "https://ariake.shopping-sumitomo-rd.com/event/6220/",
+    "vehicle_focus": true,
+    "max_links": 0
+  },
+  {
+    "id": "police-hikari",
+    "name": "光が丘署 110番の日",
+    "url": "https://www.keishicho.metro.tokyo.lg.jp/about_mpd/shokai/ichiran/kankatsu/hikarigaoka/about_ps/110_mini.html",
+    "vehicle_focus": true,
+    "max_links": 0
+  },
+  {
+    "id": "galax-cooking",
+    "name": "ギャラクシティ 親子料理",
+    "url": "https://galaxcity.jp/future-creation-hall/event/20270121-009374.html",
+    "vehicle_focus": false,
+    "max_links": 0
+  },
+  {
+    "id": "galax-exercise",
+    "name": "ギャラクシティ 親子運動",
+    "url": "https://galaxcity.jp/future-creation-hall/event/20270126-009342.html",
+    "vehicle_focus": false,
+    "max_links": 0
+  },
+  {
+    "id": "galax-crafts",
+    "name": "ギャラクシティ 工作",
+    "url": "https://www.galaxcity.jp/future-creation-hall/event/20261231-009397.html",
+    "vehicle_focus": false,
+    "max_links": 0
+  },
+  {
+    "id": "kahaku",
+    "name": "科博 入館案内",
+    "url": "https://www.kahaku.go.jp/riyou/nyukan-annai/",
+    "vehicle_focus": false,
+    "max_links": 0
+  },
+  {
+    "id": "kasai",
+    "name": "葛西臨海水族園 利用案内",
+    "url": "https://www.tokyo-zoo.net/kasai/plan_your_visit/tickets/index.html",
+    "vehicle_focus": false,
+    "max_links": 0
+  },
+  {
+    "id": "water",
+    "name": "東京都水の科学館",
+    "url": "https://www.mizunokagaku.jp/about/",
+    "vehicle_focus": false,
+    "max_links": 0
+  },
+  {
+    "id": "toy",
+    "name": "東京おもちゃ美術館",
+    "url": "https://www.art-play.or.jp/ttm/info/",
+    "vehicle_focus": false,
+    "max_links": 0
+  },
+  {
+    "id": "ueno",
+    "name": "上野恩賜公園",
+    "url": "https://www.tokyo-park.or.jp/park/ueno/",
+    "vehicle_focus": false,
+    "max_links": 0
+  },
+  {
+    "id": "koto",
+    "name": "江東区 イベントカレンダー",
+    "url": "https://www.city.koto.lg.jp/cgi-bin/event_cal_multi/calendar.cgi",
+    "vehicle_focus": true,
+    "max_links": 2
+  }
 ]

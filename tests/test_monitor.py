@@ -1,7 +1,7 @@
 import unittest
 from urllib.robotparser import RobotFileParser
 from agent.collect import (AIExtractor, canonical, collect, discovered_links, evidence_lines,
-                           parse_html, report, validate_candidates, Fetcher)
+                           parse_html, report, validate_candidates, Fetcher, review_queue)
 
 ROOT = "https://example.org/events"
 DETAIL = "https://example.org/events/family"
@@ -91,6 +91,30 @@ class CollectorTests(unittest.TestCase):
         first, _ = collect([SOURCE], {}, MockFetcher({ROOT:(CONTENT, [("/events/family","体験")]),DETAIL:(CONTENT,[])}), AIExtractor(None,None), NOW)
         second, _ = collect([SOURCE], first, MockFetcher({ROOT:(CONTENT,[])}), AIExtractor(None,None), LATER)
         self.assertTrue(second[DETAIL]["stale"])
+
+    def test_vehicle_priority_excludes_recruitment(self):
+        links = [("/events/ordinary", "親子体験"), ("/recruit/bus", "都営バス乗務員募集"),
+                 ("/events/train", "車両基地公開"), ("/events/fire", "消防車乗車体験")]
+        self.assertEqual(discovered_links(ROOT, links, vehicle_focus=True),
+                         ["https://example.org/events/train", "https://example.org/events/fire"])
+        self.assertEqual(discovered_links(ROOT, links, limit=0), [])
+
+    def test_termination_is_alert_not_automatic_confirmation(self):
+        text = CONTENT + "\n予約受付終了\n消防車乗車体験\nオムツ交換台あり"
+        records, checks = collect([SOURCE], {}, MockFetcher({ROOT:(text, [])}), AIExtractor(None,None), NOW)
+        self.assertIn("予約受付終了", records[ROOT]["status_alerts"])
+        self.assertIn("消防車乗車体験", records[ROOT]["vehicle_evidence"])
+        self.assertEqual(records[ROOT]["publication_status"], "candidate")
+        self.assertIn("受付終了・休館等の要確認候補", report(records, checks, AIExtractor(None,None)))
+
+    def test_review_queue_never_refreshes_approved_date(self):
+        approved = [{"id":"x","name":"親子体験","status":"active","checked":"2026-12-11",
+                     "source":ROOT,"dates":["2026-12-20"]}]
+        pages = {ROOT:{"checked_at":LATER, "status_alerts":["受付終了"]}}
+        rows = review_queue(approved, pages, LATER)
+        self.assertEqual(len(rows),1)
+        self.assertIn("確認期限 2026-12-18",rows[0]["reasons"])
+        self.assertEqual(approved[0]["checked"],"2026-12-11")
 
     def test_robots_denial(self):
         fetcher=Fetcher(pause=0)

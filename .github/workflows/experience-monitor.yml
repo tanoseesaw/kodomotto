@@ -13,7 +13,7 @@ jobs:
   monitor:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,7 +40,9 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
-        run: python3 agent/collect.py
+        run: |
+          node -e 'process.stdout.write(JSON.stringify(require("./app.js").spots))' > "$RUNNER_TEMP/approved-experiences.json"
+          python3 agent/collect.py --published "$RUNNER_TEMP/approved-experiences.json"
       - name: Show report
         if: always()
         run: |

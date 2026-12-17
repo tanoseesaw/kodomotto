@@ -293,3 +293,14 @@
  50%{transform:translateY(-3px)}
 }
 @media(prefers-reduced-motion:reduce){.hero-mascot.is-sleeping .mascot-expression{animation:none!important;transform:none}}
+/* Actual information cards: preserve category colours and original pictograms. */
+.experience-card{min-width:0;overflow-wrap:anywhere}
+.experience-card .experience-line,.experience-card .experience-checked,.experience-card .booking-start{font-size:.88rem;line-height:1.5;margin:6px 0}
+.experience-card .experience-checked{color:#616161;font-size:.75rem;margin-top:12px}
+.experience-card .booking-state{font-size:.83rem;font-weight:700;margin:7px 0;background:#efefef;border-radius:8px;padding:6px 8px}
+.experience-card .booking-state[data-state=scheduled]{background:#fff3bc}
+.experience-card .booking-state[data-state=none],.experience-card .booking-state[data-state=open]{background:#ddf4c9}
+.experience-card .booking-start{font-weight:700}
+.experience-card .special-link{display:block;margin:7px 0;font-size:.88rem}
+.special-shortcut{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+@media(max-width:540px){#cards,#booking-cards{grid-template-columns:minmax(0,1fr)}}

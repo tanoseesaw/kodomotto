@@ -1,18 +1,36 @@
-const {test}=require('node:test');const assert=require('node:assert/strict');const {searchSpots,childPrice,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate}=require('../app.js');
-test('無料は家族双方が無料',()=>assert.equal(searchSpots(spots,{query:'無料'}).length,1));
-test('雨の日は屋内',()=>assert.ok(searchSpots(spots,{query:'雨の日'}).every(s=>s.indoor)));
-test('複合条件',()=>assert.equal(searchSpots(spots,{query:'上野 恐竜',category:'みる・きく',age:3,stroller:true}).length,1));
-test('年齢制限',()=>assert.equal(searchSpots(spots,{category:'つくる',age:2}).length,0));
-test('6歳未満無料、6歳は有料',()=>{assert.equal(childPrice(spots[0],5),0);assert.equal(childPrice(spots[0],6),300);});
-test('該当なし',()=>assert.equal(searchSpots(spots,{query:'zzzz'}).length,0));
+const {test}=require('node:test');const assert=require('node:assert/strict');
+const {searchSpots,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate,isVisible,bookingStatus,bookingAnnouncements}=require('../app.js');
+const now=new Date('2026-12-18T09:00:00+09:00');
+const search=opts=>searchSpots(spots,{now,...opts});
+const byId=id=>spots.find(s=>s.id===id);
+test('無料は家族双方が無料と確認したものだけ',()=>{assert.ok(search({query:'無料'}).length>=3);assert.ok(search({query:'無料'}).every(s=>s.familyFree));});
+test('雨の日は屋内と確認したものだけ',()=>assert.ok(search({query:'雨の日'}).every(s=>s.indoor===true)));
+test('複合条件',()=>assert.ok(search({query:'上野 恐竜',category:'みる・きく',age:3,stroller:true}).some(s=>s.id==='kahaku-standing')));
+test('年齢条件は上限・下限と不明を区別',()=>{assert.ok(search({category:'あじわう',age:3}).some(s=>s.id==='galax-cook-jan'));assert.equal(search({category:'あじわう',age:5}).length,0);assert.equal(search({query:'消防車',age:3}).length,0);});
+test('オムツ交換台ありの絞り込みは明示的な true のみ',()=>{assert.ok(search({diaper:true}).some(s=>s.id==='kahaku-standing'));assert.ok(search({diaper:true}).every(s=>s.diaper===true));assert.ok(!search({diaper:true}).some(s=>s.id==='fire-dezome-2027'));});
+test('終了・閉店・受付終了・確認期限切れを除外',()=>{
+ const base=byId('galax-cook-jan');
+ for(const s of [{...base,status:'closed'},{...base,status:'cancelled'},{...base,booking:{state:'closed'}},{...base,checked:'2026-12-10'},{...base,dates:['2026-12-17']}])assert.equal(isVisible(s,now),false);
+ assert.equal(isVisible({...byId('kahaku-standing'),checked:'2026-11-17'},now),false);
+ assert.equal(isVisible({...base,checked:undefined},now),false);
+});
+test('予約開始日と開催日を混同しない',()=>{
+ const s=byId('galax-cook-jan');assert.equal(bookingStatus(s,now).kind,'scheduled');
+ assert.equal(matchesDate(s,'2026-12-19'),false);assert.equal(matchesDate(s,'2027-01-21'),true);
+ assert.equal(bookingStatus(s,new Date('2026-12-19T10:00:00+09:00')).kind,'unknown');
+ assert.equal(bookingStatus(s,new Date('2026-12-20T10:00:00+09:00')).kind,'unknown');
+ assert.equal(bookingStatus({...s,booking:{state:'open',confirmedAt:'2026-12-17T08:00:00+09:00'}},now).kind,'unknown');
+ assert.equal(bookingStatus({...s,booking:{state:'open',confirmedAt:'2026-12-18T08:00:00+09:00'}},now).kind,'open');
+ assert.ok(bookingAnnouncements(spots,now).some(s=>s.id==='galax-cook-jan'));
+});
+test('予約不要・受付確認済フィルターは抽選と未確認を除外',()=>{assert.ok(search({ready:true}).length>0);assert.ok(search({ready:true}).every(s=>['none','open'].includes(bookingStatus(s,now).kind)));});
+test('はたらくくるまを検索、警察体験を乗車と誤分類しない',()=>{assert.equal(search({query:'のりもの'})[0].id,'fire-dezome-2027');assert.equal(search({query:'白バイ'}).length,0);});
+test('該当なし',()=>assert.equal(search({query:'zzzz'}).length,0));
 test('haptics uses short distinct pulses',()=>{const calls=[];const device={vibrate(ms){calls.push(ms);return true;}};assert.equal(playHaptic('select',device),true);assert.equal(playHaptic('deselect',device),true);assert.equal(playHaptic('confirm',device),true);assert.deepEqual(calls,[10,6,16]);});
 test('haptics disabled or unsupported',()=>{let calls=0;const device={vibrate(){calls++;return true;}};assert.equal(playHaptic('select',device,false),false);assert.equal(playHaptic('select',{}),false);assert.equal(playHaptic('select',null),false);assert.equal(playHaptic('unknown',device),false);assert.equal(calls,0);});
 test('haptics rejected or throwing does not interrupt interaction',()=>{assert.equal(playHaptic('confirm',{vibrate(){return false;}}),false);assert.equal(playHaptic('confirm',{vibrate(){throw Error('blocked');}}),false);});
-
 test('Tokyo date rolls over at JST midnight',()=>assert.equal(tokyoDateKey(new Date('2026-12-15T15:00:00Z')),'2026-12-16'));
 test('date choices cross month and year boundaries',()=>assert.deepEqual(dateChoices('2026-12-31',3).map(d=>d.key),['2026-12-31','2027-01-01','2027-01-02']));
-test('date filters combine with category',()=>{assert.equal(searchSpots(spots,{category:'つくる',date:'2026-12-17'}).length,0);assert.equal(searchSpots(spots,{category:'つくる',date:'2026-12-19'}).length,1);});
+test('date filters combine with category',()=>{assert.equal(search({category:'つくる',date:'2026-12-18'}).length,0);assert.equal(search({category:'つくる',date:'2026-12-19'}).length,1);});
 test('unknown schedule is not assumed to be open',()=>{assert.equal(matchesDate({},'2026-12-16'),false);assert.equal(matchesDate({},''),true);assert.equal(matchesDate({dates:['2026-12-16']},'2026-12-16'),true);});
-
-
- test("0歳からのコンサートをみる・きくで検索",()=>assert.equal(searchSpots(spots,{category:"みる・きく",query:"コンサート",age:0}).length,1));
+test('all records have unique ids, official HTTPS source, checked date and separate facility id',()=>{assert.equal(new Set(spots.map(s=>s.id)).size,spots.length);for(const s of spots){assert.match(s.source,/^https:\/\//);assert.match(s.checked,/^\d{4}-\d{2}-\d{2}$/);assert.ok(s.facilityId);}});
