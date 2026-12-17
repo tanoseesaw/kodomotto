@@ -103,7 +103,31 @@ const infoIcons=Object.freeze({
  ticket:'<path fill-rule="evenodd" d="M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6V5Zm14 2v2h2V7h-2Zm0 4v2h2v-2h-2Zm0 4v2h2v-2h-2Z"/>'
 });
 function indoorIcon(indoor){return indoor===true?"indoor":indoor===false?"outdoor":"indoorOutdoor";}
-if(typeof module!=="undefined") module.exports={searchSpots,spots,facilities,records,playHaptic,tokyoDateKey,dateChoices,matchesDate,isVisible,bookingStatus,bookingAnnouncements,jpDate,infoIcons,indoorIcon,matchesCategory};
+// One closed silhouette; only Bézier points along the trunk change.
+// The body, head and front-leg connection never move, eliminating seams.
+function elephantOutline(bend=0){
+ const b=Math.max(-1,Math.min(1,bend)), n=(base,delta=0)=>String(Math.round((base+delta*b)*100)/100);
+ return "M21 87V49C21 23 40 9 63 9C83 9 98 24 98 48"+
+   "C98 57 "+n(98,2)+" "+n(66,-2)+" "+n(103,3)+" "+n(69,-5)+
+   "C"+n(106,4)+" "+n(71,-7)+" "+n(109,4)+" "+n(66,-10)+" "+n(110,4)+" "+n(63,-12)+
+   "C"+n(112,4)+" "+n(58,-12)+" "+n(117,4)+" "+n(60,-12)+" "+n(118,4)+" "+n(64,-12)+
+   "C"+n(120,4)+" "+n(69,-10)+" "+n(113,4)+" "+n(78,-8)+" "+n(108,3)+" "+n(82,-7)+
+   "C"+n(99,2)+" "+n(88,-5)+" 89 "+n(82,-2)+" 85 "+n(73,-1)+
+   "Q82 68 81 65V87H66V67H43V87Z";
+}
+// Smooth interpolation of poses without depending on CSS SVG path morph support.
+function elephantBend(progress,poses){
+ const p=Math.max(0,Math.min(1,progress));
+ for(let i=1;i<poses.length;i++){
+  const [end,to]=poses[i], [start,from]=poses[i-1];
+  if(p<=end){
+   const t=(p-start)/(end-start), eased=t*t*(3-2*t);
+   return from+(to-from)*eased;
+  }
+ }
+ return poses[poses.length-1][1];
+}
+if(typeof module!=="undefined") module.exports={searchSpots,spots,facilities,records,playHaptic,tokyoDateKey,dateChoices,matchesDate,isVisible,bookingStatus,bookingAnnouncements,jpDate,infoIcons,indoorIcon,matchesCategory,elephantOutline,elephantBend};
 if(typeof document!=="undefined"){
  const $=id=>document.getElementById(id);
  // A decorative mascot sleeps after 30 seconds without interaction.
@@ -235,11 +259,58 @@ if(typeof document!=="undefined"){
  const categoryButtons=[...document.querySelectorAll(".category[data-category]")];
  // Reuse the category illustration as a static miniature, never a separate emoji.
  const categoryIcons=new Map(categoryButtons.map(b=>[b.dataset.category,b.querySelector("svg")]));
+ // Update just the single outline, never rotate one piece over another.
+ const elephant=categoryIcons.get("どうぶつ")?.querySelector(".elephant-outline");
+ const elephantMotion=matchMedia("(prefers-reduced-motion: reduce)");
+ let elephantFrame=0,elephantOnscreen=true,elephantIdleStart=0,elephantTapStart=null,elephantTapFrom=0,elephantCurrent=0;
+ const idlePoses=[[0,0],[.30,0],[.48,.55],[.65,-.45],[.82,.22],[1,0]];
+ function drawElephant(bend){
+  if(Math.abs(elephantCurrent-bend)<.001)return;
+  elephantCurrent=bend;elephant?.setAttribute("d",elephantOutline(bend));
+ }
+ function elephantTick(now){
+  elephantFrame=0;
+  if(!elephant||elephantMotion.matches||document.hidden||!elephantOnscreen)return;
+  if(elephantTapStart!==null){
+   const elapsed=now-elephantTapStart;
+   if(elapsed>=720){elephantTapStart=null;elephantIdleStart=now;drawElephant(0);}
+   else drawElephant(elephantBend(elapsed/720,[[0,elephantTapFrom],[.28,1],[.64,-.8],[1,0]]));
+  }else drawElephant(elephantBend(((now-elephantIdleStart)%5200)/5200,idlePoses));
+  elephantFrame=requestAnimationFrame(elephantTick);
+ }
+ function syncElephant(){
+  if(!elephant)return;
+  if(elephantMotion.matches||document.hidden||!elephantOnscreen){
+   if(elephantFrame)cancelAnimationFrame(elephantFrame);
+   elephantFrame=0;elephantTapStart=null;drawElephant(0);
+  }else if(!elephantFrame){
+   elephantIdleStart=performance.now();elephantFrame=requestAnimationFrame(elephantTick);
+  }
+ }
+ function tapElephant(){
+  if(elephantMotion.matches||!elephant||document.hidden)return;
+  elephantTapFrom=elephantCurrent;elephantTapStart=performance.now();syncElephant();
+ }
+ if(elephant){
+  elephant.setAttribute("d",elephantOutline());
+  if(elephantMotion.addEventListener)elephantMotion.addEventListener("change",syncElephant);
+  else if(elephantMotion.addListener)elephantMotion.addListener(syncElephant);
+  document.addEventListener("visibilitychange",syncElephant);
+  if(typeof IntersectionObserver==="function"){
+   elephantOnscreen=false;
+   const observer=new IntersectionObserver(entries=>{
+    elephantOnscreen=entries.some(entry=>entry.isIntersecting);syncElephant();
+   });
+   observer.observe(elephant.closest("button"));
+  }
+  syncElephant();
+ }
  function categoryPill(name){
   const pill=document.createElement("span");pill.className="pill";pill.dataset.category=name;
   const source=categoryIcons.get(name);
   if(source){
    const icon=source.cloneNode(true);
+   const outline=icon.querySelector(".elephant-outline");if(outline)outline.setAttribute("d",elephantOutline());
    icon.querySelectorAll("[class]").forEach(el=>el.removeAttribute("class"));
    icon.setAttribute("class","pill-icon");
    icon.setAttribute("aria-hidden","true");icon.setAttribute("focusable","false");
@@ -322,6 +393,7 @@ if(typeof document!=="undefined"){
  const tapMotionTimers=new WeakMap();
  function reactToCategoryTap(button){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  if(button.dataset.category==="どうぶつ")tapElephant();
   clearTimeout(tapMotionTimers.get(button));
   button.classList.remove("category-reacting");
   void button.offsetWidth;

@@ -1,5 +1,5 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');
-const {infoIcons,indoorIcon,matchesCategory,searchSpots,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate,isVisible,bookingStatus,bookingAnnouncements}=require('../app.js');
+const {elephantOutline,elephantBend,infoIcons,indoorIcon,matchesCategory,searchSpots,spots,playHaptic,tokyoDateKey,dateChoices,matchesDate,isVisible,bookingStatus,bookingAnnouncements}=require('../app.js');
 const now=new Date('2026-12-18T09:00:00+09:00');
 const search=opts=>searchSpots(spots,{now,...opts});
 const byId=id=>spots.find(s=>s.id===id);
@@ -40,3 +40,6 @@ test('unknown indoor/outdoor does not use a confirmed indoor icon',()=>{assert.e
 
 test('興味の入口は主カテゴリーと横断し、水族館・動物園の両方を表示',()=>{const animals=search({category:'どうぶつ'});assert.ok(animals.some(s=>s.id==='kasai-aquarium'));assert.ok(animals.some(s=>s.id==='ueno-zoo'));assert.ok(animals.every(s=>s.topics.includes('どうぶつ')));assert.ok(animals.every(s=>s.category==='みる・きく'));assert.ok(search({category:'どうぶつ',query:'さかな'}).some(s=>s.id==='kasai-aquarium'));});
 test('のりものは車両展示と鉄道施設を含み、車両が未確認の警察イベントは含めない',()=>{const vehicles=search({category:'のりもの'});for(const id of ['fire-dezome-2027','tobu-museum','subway-museum'])assert.ok(vehicles.some(s=>s.id===id));assert.ok(!vehicles.some(s=>s.id==='hikarigaoka-police-2027'));assert.ok(search({category:'のりもの',diaper:true}).every(s=>s.diaper===true));assert.ok(search({category:'のりもの',date:'2027-01-06'}).some(s=>s.id==='fire-dezome-2027'));assert.equal(matchesCategory({},'のりもの'),false);});
+
+test('象の胴体と鼻は単一閉じたパス、変形しても固定部分は動かない',()=>{const base=elephantOutline(), poses=[-1,-.5,0,.5,1].map(elephantOutline);for(const path of poses){assert.equal((path.match(/M/g)||[]).length,1);assert.ok(path.startsWith('M21 87V49C21 23 40 9 63 9C83 9 98 24 98 48'));assert.ok(path.endsWith('Q82 68 81 65V87H66V67H43V87Z'));assert.doesNotMatch(path,/NaN|Infinity/);}assert.notEqual(poses[0],base);assert.notEqual(poses[4],base);assert.equal(elephantOutline(2),poses[4]);assert.equal(elephantOutline(-2),poses[0]);});
+test('象の鼻の補間はタップの開始と終端を滑らかに接続',()=>{const poses=[[0,0],[.28,1],[.64,-.8],[1,0]];assert.equal(elephantBend(0,poses),0);assert.equal(elephantBend(.28,poses),1);assert.ok(Math.abs(elephantBend(.64,poses)+.8)<1e-9);assert.ok(Math.abs(elephantBend(1,poses))<1e-9);});
