@@ -1,9 +1,9 @@
 // Static RSS is an announcement archive, not a live reservation system.
 const fs=require('node:fs');
-const {spots,jpDate,bookingActions,bookingDetails}=require('../app.js');
+const {spots,jpDate,bookingActions,bookingDetails,meetsEditorialPolicy,compareEditorialPriority}=require('../app.js');
 const home='https://tanoseesaw.github.io/kodomotto/';
 const xml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
-const items=spots.filter(s=>s.status==='active'&&bookingActions(s).length&&s.booking.state!=='closed').sort((a,b)=>bookingActions(a)[0].date.localeCompare(bookingActions(b)[0].date)).map(s=>{
+const items=spots.filter(s=>meetsEditorialPolicy(s)&&s.status==='active'&&bookingActions(s).length&&s.booking.state!=='closed').sort((a,b)=>(bookingActions(a)[0].date+(bookingActions(a)[0].start||"99:99")).localeCompare(bookingActions(b)[0].date+(bookingActions(b)[0].start||"99:99"))||compareEditorialPriority(a,b)).map(s=>{
  const description=[s.area,...bookingDetails(s),s.booking.method||'',s.dates?'開催：'+s.dates.map(jpDate).join('、'):'','公式確認：'+jpDate(s.checked),'掲載時点の告知。満席・変更の場合があります。'].filter(Boolean).join('／');
  return '<item><title>'+xml(s.name)+'</title><link>'+xml(s.source)+'</link><guid isPermaLink="false">'+xml('kodomotto:'+s.id+':'+bookingActions(s)[0].date)+'</guid><pubDate>'+new Date(s.checked+'T00:00:00+09:00').toUTCString()+'</pubDate><description>'+xml(description)+'</description></item>';
 });

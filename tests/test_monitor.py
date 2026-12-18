@@ -152,6 +152,22 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(records[ROOT]["document_links"], ["https://example.org/schedule.pdf"])
         self.assertIn("PDF（目視確認が必要）", report(records, checks, AIExtractor(None,None)))
 
+    def test_excluded_photo_sales_and_religious_titles(self):
+        links = [("/shoot","親子無料写真撮影会"), ("/insurance","保険相談イベント"),
+                 ("/worship","礼拝体験"), ("/bible","聖書イベント"), ("/train","車両見学・記念撮影"),
+                 ("/christmas","クリスマス会 親子イベント")]
+        self.assertEqual(discovered_links(ROOT, links),
+                         ["https://example.org/train", "https://example.org/christmas"])
+        content = "親子無料写真撮影会 参加費無料\n礼拝体験 参加費無料\n車両見学・記念撮影 参加費無料"
+        candidates = [{"title": title, "fees": "参加費無料"} for title in
+                      ("親子無料写真撮影会", "礼拝体験", "車両見学・記念撮影")]
+        self.assertEqual(validate_candidates(candidates, content), [{"title":"車両見学・記念撮影","fees":"参加費無料"}])
+
+    def test_free_discovery_hint_does_not_replace_official_validation(self):
+        links = [("/paid", "親子体験"), ("/free", "無料親子体験"), ("/other","イベント")]
+        self.assertEqual(discovered_links(ROOT, links), ["https://example.org/free","https://example.org/paid"])
+        self.assertEqual(validate_candidates([{"title":"無料親子体験","fees":"無料"}], "有料親子体験 参加費500円"), [])
+
     def test_robots_denial(self):
         fetcher=Fetcher(pause=0)
         rules=RobotFileParser()

@@ -139,3 +139,37 @@ test('図書館や市場の公式情報源を監視する',()=>{
  assert.ok(sources.some(s=>s.id==='market-adachi'&&s.market_focus));
  assert.ok(sources.some(s=>s.id==='market-metropolitan'&&s.market_focus));
 });
+
+test('無料・低額優先、同じ価格帯では公共・大企業グループ優先',()=>{
+ const {affordabilityPriority,compareEditorialPriority}=require('../app.js');
+ const list=search({});
+ assert.ok(list[0].familyFree);
+ assert.ok(list.every((s,i)=>i===0||compareEditorialPriority(list[i-1],s)<=0));
+ assert.equal(affordabilityPriority({familyFree:false,priorityFeeYen:1000}),1);
+ assert.equal(affordabilityPriority({familyFree:false,priorityFeeYen:1001}),2);
+ assert.equal(affordabilityPriority({adultLabel:'無料',childLabel:'未確認'}),2);
+ assert.equal(affordabilityPriority(byId('koto-bird-2027')),2); // entry price alone does not verify programme cost
+ const free={familyFree:true};
+ assert.ok(compareEditorialPriority({...free,organizerPriority:'public'},free)<0);
+ assert.ok(compareEditorialPriority({...free,organizerPriority:'major-group'},free)<0);
+ assert.ok(compareEditorialPriority(free,{priorityFeeYen:500,organizerPriority:'public'})<0);
+});
+test('営業・撮影・宗教の企画や未確認は一覧から除外し、付随の撮影は保持',()=>{
+ const source=byId('galax-cook-jan');
+ for(const editorialKind of ['portrait-session','sales-solicitation','religious-activity','religion-unconfirmed','commercial-unconfirmed']){
+  const event={...source,editorialKind};
+  assert.equal(isVisible(event,now),false);
+  assert.equal(searchSpots([event],{now}).length,0);
+  assert.equal(bookingAnnouncements([event],now).length,0);
+ }
+ assert.ok(search({query:'警察'}).some(s=>s.id==='hikarigaoka-police-2027'));
+ assert.equal(isVisible({...source,name:'町内会クリスマス会'},now),true);
+});
+test('予約の時刻を料金より優先し、同時刻なら無料優先',()=>{
+ const b=byId('galax-cook-jan');
+ const paid={...b,id:'a',familyFree:false};
+ const free={...b,id:'z',familyFree:true};
+ assert.deepEqual(bookingAnnouncements([paid,free],now).map(s=>s.id),['z','a']);
+ const later={...free,booking:{...free.booking,openTime:'10:00'}};
+ assert.deepEqual(bookingAnnouncements([paid,later],now).map(s=>s.id),['a','z']);
+});

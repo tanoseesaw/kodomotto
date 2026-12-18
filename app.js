@@ -64,7 +64,25 @@ const records=[
  {"id":"taito-winter-film","facilityId":"taitocentral","name":"冬休み映画会「それいけ！アンパンマン チャポンのヒーロー！」","category":"みる・きく","tags":"図書館 映画 無料","ageLabel":"小学生以下の子どもと保護者","dates":["2026-12-27"],"time":"10:30〜11:45／14:00〜15:15","adultLabel":"無料","childLabel":"無料","familyFree":true,"booking":{"state":"closed","type":"advance","openDate":"2026-11-19","openTime":"09:00","method":"各回200名、先着。掲示物で満員・キャンセル待ちなしを確認。"},"status":"closed","note":"主催者掲示物で満員を確認。通常一覧・予約告知には表示しない。","source":"https://www.city.taito.lg.jp/library/kodomo/event/event12/201710131150.html"},
  {"id":"yuinomori-baby-reading","facilityId":"yuinomori","name":"0〜1歳のためのおはなし会","category":"みる・きく","tags":"図書館 赤ちゃん 乳幼児 絵本 読み聞かせ","min":0,"max":1,"ageLabel":"0〜1歳","dates":["2026-12-23","2027-01-27"],"time":"10:30〜12:00","booking":{"state":"unknown","method":"各回の参加方法は公式確認。"},"source":"https://www.library.city.arakawa.tokyo.jp//eventview?1=&p=lib002&s=2&type=lib"}
 ];
-const spots=records.map(r=>({prefecture:"東京都",...facilities[r.facilityId],checked:"2026-12-18",status:"active",...r}));
+// Editorial only: official public institutions and major-company group's programmes
+// get priority within the same confirmed affordability tier. Basic parent+child
+// fees are reviewed individually, never inferred from a price label or unknown fee.
+const editorialPriority={"compass-2027-01":{"organizerPriority":"public"},"denbus-museum":{"organizerPriority":"major-group","priorityFeeYen":300},"fire-dezome-2027":{"organizerPriority":"public"},"fire-museum":{"organizerPriority":"public"},"galax-cook-jan":{"organizerPriority":"public"},"galax-craft-dec":{"organizerPriority":"public"},"galax-exercise-jan":{"organizerPriority":"public"},"hikarigaoka-police-2027":{"organizerPriority":"public"},"kahaku-standing":{"organizerPriority":"public","priorityFeeYen":630},"kasai-aquarium":{"organizerPriority":"public","priorityFeeYen":950},"keikyu-museum":{"organizerPriority":"major-group"},"koto-bird-2027":{"organizerPriority":"public"},"police-museum":{"organizerPriority":"public"},"poppo-hill":{"priorityFeeYen":500},"postal-museum":{"priorityFeeYen":450},"railway-museum":{"organizerPriority":"major-group"},"subway-museum":{"organizerPriority":"major-group","priorityFeeYen":320},"taito-baby-book-asakusabashi":{"organizerPriority":"public"},"taito-baby-book-kotobuki":{"organizerPriority":"public"},"taito-baby-book-nihonzutsumi":{"organizerPriority":"public"},"taito-baby-book-taito":{"organizerPriority":"public"},"taito-baby-salon":{"organizerPriority":"public"},"taito-winter-film":{"organizerPriority":"public"},"tnm-kids":{"organizerPriority":"public"},"tobu-museum":{"organizerPriority":"major-group","priorityFeeYen":300},"ueno-park":{"organizerPriority":"public"},"ueno-zoo":{"organizerPriority":"public","priorityFeeYen":800},"water-blizzard-2027":{"organizerPriority":"public"},"water-museum":{"organizerPriority":"public"},"yuinomori-baby-reading":{"organizerPriority":"public"}};
+const spots=records.map(r=>({prefecture:"東京都",...facilities[r.facilityId],checked:"2026-12-18",status:"active",...editorialPriority[r.id],...r}));
+const LOW_COST_PRIORITY_YEN=1000;
+const excludedEditorialKinds=new Set(["portrait-session","sales-solicitation","religious-activity","religion-unconfirmed","commercial-unconfirmed"]);
+function meetsEditorialPolicy(s){
+ return !excludedEditorialKinds.has(s.editorialKind);
+}
+function affordabilityPriority(s){
+ if(s.familyFree===true)return 0;
+ if(Number.isFinite(s.priorityFeeYen)&&s.priorityFeeYen>=0&&s.priorityFeeYen<=LOW_COST_PRIORITY_YEN)return 1;
+ return 2;
+}
+function organizerPriority(s){return ["public","major-group"].includes(s.organizerPriority)?0:1;}
+function compareEditorialPriority(a,b){
+ return affordabilityPriority(a)-affordabilityPriority(b)||organizerPriority(a)-organizerPriority(b);
+}
 function tokyoDateKey(now=new Date()){
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);
  const value=type=>parts.find(p=>p.type===type).value;
@@ -94,7 +112,7 @@ function isVisible(spot,now=new Date()){
  const today=tokyoDateKey(now);
  const age=daysSince(spot.checked,today);
  // An official URL's availability alone is not evidence that a programme is ongoing.
- if(spot.status!=="active"||!Number.isFinite(age)||age<0||age>(spot.dates||spot.booking?.openDate?7:30))return false;
+ if(!meetsEditorialPolicy(spot)||spot.status!=="active"||!Number.isFinite(age)||age<0||age>(spot.dates||spot.booking?.openDate?7:30))return false;
  if(spot.expiresOn&&spot.expiresOn<today)return false;
  if(spot.dates&&!spot.dates.some(d=>d>=today))return false;
  return bookingStatus(spot,now).kind!=="closed";
@@ -111,7 +129,7 @@ function matchesRegion(s,region){return !region||region==="all"||(s.prefecture||
 function searchSpots(items,{query="",category="",region="",age=null,indoor=false,stroller=false,diaper=false,ready=false,date="",now=new Date()}={}){
  const today=tokyoDateKey(now);
  const tokens=query.normalize("NFKC").toLowerCase().trim().split(/\s+/u).filter(Boolean);
- return items.filter(s=>isVisible(s,now)&&matchesRegion(s,region)&&(!date||date>=today)&&matchesDate(s,date)&&matchesCategory(s,category)&&(age===null||(Number.isInteger(s.min)&&age>=s.min&&(s.max===undefined||age<=s.max)))&&(!indoor||s.indoor===true)&&(!stroller||s.stroller===true)&&(!diaper||s.diaper===true)&&(!ready||["none","open"].includes(bookingStatus(s,now).kind))&&tokens.every(t=>t==="無料"?s.familyFree===true:t==="雨の日"?s.indoor===true:[s.name,s.area,s.prefecture,s.address,s.facility,s.tags,s.category,...(s.topics||[])].join(" ").normalize("NFKC").toLowerCase().includes(t)));
+ return items.filter(s=>isVisible(s,now)&&matchesRegion(s,region)&&(!date||date>=today)&&matchesDate(s,date)&&matchesCategory(s,category)&&(age===null||(Number.isInteger(s.min)&&age>=s.min&&(s.max===undefined||age<=s.max)))&&(!indoor||s.indoor===true)&&(!stroller||s.stroller===true)&&(!diaper||s.diaper===true)&&(!ready||["none","open"].includes(bookingStatus(s,now).kind))&&tokens.every(t=>t==="無料"?s.familyFree===true:t==="雨の日"?s.indoor===true:[s.name,s.area,s.prefecture,s.address,s.facility,s.tags,s.category,...(s.topics||[])].join(" ").normalize("NFKC").toLowerCase().includes(t))).sort(compareEditorialPriority);
 }
 // Distinguish the date of earning a place from the event date.
 function bookingType(s){
@@ -146,7 +164,7 @@ function bookingAnnouncements(items,now=new Date(),filter="all"){
  const key=s=>{const a=nextBookingAction(s,now);return a?a.date+(a.start||"99:99"):"9999-12-31";};
  return items.filter(s=>isVisible(s,now)&&bookingActions(s).length&&matchesBookingFilter(s,filter)&&
   (!bookingType(s).startsWith("onsite-")||bookingActions(s).some(a=>actionUpcoming(a,now))))
- .sort((a,b)=>key(a).localeCompare(key(b))||a.id.localeCompare(b.id));
+ .sort((a,b)=>key(a).localeCompare(key(b))||compareEditorialPriority(a,b)||a.id.localeCompare(b.id));
 }
 function formatBookingAction(a){
  return a.label+"："+jpDate(a.date)+(a.start?" "+a.start+(a.end?"〜"+a.end:a.kind==="onsite"?"〜":""):"（時刻未確認）")+(a.note?"／"+a.note:"");
@@ -218,7 +236,7 @@ function elephantBend(progress,poses){
  }
  return poses[poses.length-1][1];
 }
-if(typeof module!=="undefined") module.exports={searchSpots,spots,facilities,records,playHaptic,tokyoDateKey,dateChoices,matchesDate,isVisible,bookingStatus,bookingAnnouncements,bookingType,bookingActions,nextBookingAction,bookingDetails,matchesBookingFilter,jpDate,infoIcons,indoorIcon,matchesCategory,elephantOutline,elephantBend,matchesRegion,notebookKinds,notebookStars,cleanNotebookEntries,notebookSummary};
+if(typeof module!=="undefined") module.exports={meetsEditorialPolicy,affordabilityPriority,organizerPriority,compareEditorialPriority,searchSpots,spots,facilities,records,playHaptic,tokyoDateKey,dateChoices,matchesDate,isVisible,bookingStatus,bookingAnnouncements,bookingType,bookingActions,nextBookingAction,bookingDetails,matchesBookingFilter,jpDate,infoIcons,indoorIcon,matchesCategory,elephantOutline,elephantBend,matchesRegion,notebookKinds,notebookStars,cleanNotebookEntries,notebookSummary};
 if(typeof document!=="undefined"){
  const $=id=>document.getElementById(id);
  // A decorative mascot sleeps after 30 seconds without interaction.
