@@ -74,3 +74,23 @@ test('気分に合わせた提案は確認済み項目と理由を使い、地�
  assert.ok(search({mood:'active',age:1,date:'2027-01-26'}).some(s=>s.id==='galax-exercise-jan'));
  assert.ok(!search({region:'東京都',mood:'rain'}).some(s=>s.id==='railway-museum'));
 });
+
+test('もにょもにょのおすすめは下の検索条件から独立し、地域のみ共有する',()=>{
+ const {recommendSpots}=require('../app.js');
+ const opts={mood:'rain',region:'東京都',now};
+ const original=recommendSpots(spots,opts);
+ assert.ok(original.length>0);
+ assert.deepEqual(recommendSpots(spots,{...opts,query:'存在しない検索語',category:'あじわう',age:99,date:'2099-01-01',ready:true}),original);
+ assert.ok(original.every(s=>s.prefecture==='東京都'&&s.indoor===true));
+ assert.deepEqual(recommendSpots(spots,{region:'東京都',now}),[]);
+ assert.deepEqual(recommendSpots(spots,{mood:'unknown',region:'東京都',now}),[]);
+ assert.ok(recommendSpots(spots,{mood:'rain',region:'埼玉県',now}).some(s=>s.id==='railway-museum'));
+});
+test('イベント提案は確認済みの未来の開催日を持つイベントだけを日付順に出す',()=>{
+ const {recommendSpots}=require('../app.js');
+ const events=recommendSpots(spots,{mood:'event',region:'all',now});
+ assert.ok(events.length>0);assert.ok(events.every(s=>s.dates?.some(d=>d>='2026-12-18')));
+ const next=s=>s.dates.filter(d=>d>='2026-12-18').sort()[0];
+ assert.deepEqual(events.map(next),events.map(next).sort());
+ assert.ok(!events.some(s=>s.id==='railway-museum'));
+});
