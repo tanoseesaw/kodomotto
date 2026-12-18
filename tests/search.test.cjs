@@ -16,3 +16,18 @@ test('unknown schedule is not assumed to be open',()=>{assert.equal(matchesDate(
 
 
  test("0歳からのコンサートをみる・きくで検索",()=>assert.equal(searchSpots(spots,{category:"みる・きく",query:"コンサート",age:0}).length,1));
+
+
+test("画像は掲載許可と出典が揃った場合のみ利用",()=>{const {approvedImage}=require("../app.js");const sample={url:"https://example.com/p.webp",source_url:"https://example.com/source",permission:"approved",credit:"主催者",license:"掲載許可",alt:"展示"};assert.equal(approvedImage(sample).url,sample.url);assert.equal(approvedImage({...sample,permission:"pending"}),null);assert.equal(approvedImage({...sample,credit:""}),null);assert.equal(approvedImage({...sample,url:"javascript:alert(1)"}),null);assert.equal(approvedImage(null),null);});
+
+test("公式リンクは有効なHTTPS URLのみ",()=>{const {officialLink}=require("../app.js");assert.equal(officialLink("https://example.com/event"),"https://example.com/event");for(const invalid of [null,"","javascript:alert(1)","http://example.com","https://user:pass@example.com","/event"])assert.equal(officialLink(invalid),null);});
+
+test("設備の三値状態",()=>{const {facilityStatus}=require("../app.js");for(const v of [true,"yes"])assert.equal(facilityStatus(v).state,"available");for(const v of [false,"no"])assert.equal(facilityStatus(v).state,"unavailable");for(const v of [null,undefined,"unknown","false",0])assert.equal(facilityStatus(v).state,"unknown");});
+
+test("非対応設備は横線で表示",()=>{const {facilityStatus}=require("../app.js");assert.equal(facilityStatus(false).label,"─");assert.equal(facilityStatus("unknown").label,"未確認");});
+
+test("利用可能な設備は丸で表示",()=>{const {facilityStatus}=require("../app.js");assert.equal(facilityStatus(true).label,"〇");assert.equal(facilityStatus("yes").label,"〇");});
+
+test("質問形式の屋内外と気分で絞り込み",()=>{const {guideChoices}=require("../app.js");assert.equal(guideChoices("").length,5);assert.equal(guideChoices("indoor").length,3);assert.equal(guideChoices("outdoor").length,2);assert.equal(searchSpots(spots,{setting:"indoor",mood:"aquarium"}).length,1);assert.equal(searchSpots(spots,{setting:"outdoor",mood:"aquarium"}).length,0);assert.equal(searchSpots(spots,{setting:"indoor",mood:"aquarium",date:"2026-12-16"}).length,0);});
+
+test("施設の距離順と位置なしの登録順",()=>{const {distanceKm,nearbyFacilities,realFacilities}=require("../app.js");assert.equal(distanceKm({lat:35,lon:139},{lat:35,lon:139}),0);assert.equal(distanceKm(null,{lat:35,lon:139}),Infinity);assert.equal(realFacilities.length,10);const items=nearbyFacilities(realFacilities,"amusement",{lat:35.715,lon:139.795});assert.equal(items[0].id,"hanayashiki");assert.equal(nearbyFacilities(realFacilities,"aquarium",null).length,2);});
