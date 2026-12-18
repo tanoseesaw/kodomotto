@@ -112,3 +112,30 @@ test('たいけん手帳は9分野、1・3・5回で星、5回以降も積算す
  assert.equal(summary.length,9);assert.equal(summary[0].count,6);assert.equal(summary[0].stars,3);
  assert.equal(summary[1].count,0);assert.equal(cleanNotebookEntries([...entries,entries[0],{id:'bad',kind:'科学',title:'未来',date:'2099-01-01'},{id:'bad2',kind:'未知',title:'無効',date:'2026-12-18'}],'2026-12-18').length,6);
 });
+
+test('地域の図書館体験は開催日ではなく受付開始日に案内する',()=>{
+ const {nextBookingAction,bookingDetails}=require('../app.js');
+ const s=byId('taito-baby-book-asakusabashi');
+ assert.equal(nextBookingAction(s,now).date,'2026-12-25');
+ assert.equal(nextBookingAction(s,now).start,'09:30');
+ assert.equal(matchesDate(s,'2026-12-25'),false);
+ assert.equal(matchesDate(s,'2027-01-16'),true);
+ assert.ok(search({query:'図書館',age:0}).some(s=>s.id==='taito-baby-book-asakusabashi'));
+ assert.ok(!search({query:'図書館',age:3}).some(s=>s.id==='taito-baby-book-asakusabashi'));
+ assert.match(s.ageLabel,/6か月〜1歳6か月/);
+ assert.match(s.ageLabel,/台東区在住/);
+ assert.ok(bookingDetails(byId('taito-baby-book-nihonzutsumi')).join(' ').includes('時刻未確認'));
+ assert.equal(bookingStatus(byId('taito-baby-book-taito'),now).kind,'scheduled');
+});
+test('満員の映画会、次回未発表の市場体験は通常検索・受付案内に出さない',()=>{
+ assert.equal(isVisible(byId('taito-winter-film'),now),false);
+ assert.ok(!bookingAnnouncements(spots,now).some(s=>s.id==='taito-winter-film'));
+ assert.equal(search({query:'アンパンマン'}).length,0);
+ assert.equal(search({query:'冷凍庫'}).length,0);
+});
+test('図書館や市場の公式情報源を監視する',()=>{
+ const sources=require('../agent/sources.json');
+ assert.ok(sources.some(s=>s.id==='library-taito-baby'&&s.library_focus));
+ assert.ok(sources.some(s=>s.id==='market-adachi'&&s.market_focus));
+ assert.ok(sources.some(s=>s.id==='market-metropolitan'&&s.market_focus));
+});

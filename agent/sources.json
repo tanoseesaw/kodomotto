@@ -305,5 +305,89 @@
     "name": "江東区 生きものたんけん隊",
     "url": "https://www.city.koto.lg.jp/380291/ekokkuru/event/r8/1/270123_wakuwakukiyozumi.html",
     "max_links": 0
+  },
+  {
+    "id": "library-taito",
+    "name": "台東区立図書館 こどもイベント",
+    "url": "https://www.city.taito.lg.jp/library/kodomo/event/index.html",
+    "library_focus": true,
+    "max_links": 2
+  },
+  {
+    "id": "library-taito-jan",
+    "name": "台東区立図書館 1月のイベント",
+    "url": "https://www.city.taito.lg.jp/library/kodomo/event/event1/index.html",
+    "library_focus": true,
+    "max_links": 2
+  },
+  {
+    "id": "library-taito-baby",
+    "name": "台東区 あかちゃんえほんタイム 年間予定表",
+    "url": "https://www.city.taito.lg.jp/library/kodomo/event/teiki_event/aet.html",
+    "library_focus": true,
+    "max_links": 0
+  },
+  {
+    "id": "library-taito-baby-asakusabashi",
+    "name": "浅草橋 あかちゃんえほんタイム",
+    "url": "https://www.city.taito.lg.jp/library/kodomo/event/event1/081015.html",
+    "library_focus": true,
+    "max_links": 0
+  },
+  {
+    "id": "library-taito-salon",
+    "name": "中央図書館 あかちゃん絵本サロン",
+    "url": "https://www.city.taito.lg.jp/library/kodomo/event/event1/akachanehonsaron0127.html",
+    "library_focus": true,
+    "max_links": 0
+  },
+  {
+    "id": "library-arakawa",
+    "name": "荒川区立図書館 こどもイベント",
+    "url": "https://www.library.city.arakawa.tokyo.jp/kidseventview?1=&of=1&t=3&type=month",
+    "library_focus": true,
+    "max_links": 2
+  },
+  {
+    "id": "library-yuinomori",
+    "name": "ゆいの森あらかわ イベント",
+    "url": "https://www.library.city.arakawa.tokyo.jp//eventview?1=&p=lib002&s=2&type=lib",
+    "library_focus": true,
+    "max_links": 0
+  },
+  {
+    "id": "library-sumida",
+    "name": "墨田区立図書館 こどもの行事",
+    "url": "https://www.library.sumida.tokyo.jp/infolist?1=&pid=3003",
+    "library_focus": true,
+    "max_links": 2
+  },
+  {
+    "id": "market-adachi",
+    "name": "足立市場 新着情報",
+    "url": "https://www.adachi-shijyo.or.jp/",
+    "market_focus": true,
+    "max_links": 2
+  },
+  {
+    "id": "market-adachi-days",
+    "name": "あだち市場の日",
+    "url": "https://www.adachi-shijyo.or.jp/ichinichi/",
+    "market_focus": true,
+    "max_links": 2
+  },
+  {
+    "id": "market-metropolitan",
+    "name": "東京都中央卸売市場 イベント",
+    "url": "https://www.shijou.metro.tokyo.lg.jp/ja/information/events",
+    "market_focus": true,
+    "max_links": 2
+  },
+  {
+    "id": "market-metropolitan-tours",
+    "name": "東京都中央卸売市場 市場見学",
+    "url": "https://www.shijou.metro.tokyo.lg.jp/kengaku/",
+    "market_focus": true,
+    "max_links": 0
   }
 ]

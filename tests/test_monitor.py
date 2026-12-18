@@ -1,7 +1,7 @@
 import unittest
 from urllib.robotparser import RobotFileParser
 from agent.collect import (AIExtractor, canonical, collect, discovered_links, evidence_lines,
-                           parse_html, report, validate_candidates, Fetcher, review_queue)
+                           parse_html, report, validate_candidates, Fetcher, review_queue, document_links)
 
 ROOT = "https://example.org/events"
 DETAIL = "https://example.org/events/family"
@@ -122,6 +122,35 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(len(rows),1)
         self.assertIn("確認期限 2026-12-18",rows[0]["reasons"])
         self.assertEqual(approved[0]["checked"],"2026-12-11")
+
+    def test_library_and_market_discovery(self):
+        links = [("/general","イベント"), ("/baby","あかちゃんえほんタイム"), ("/story","おはなし会"),
+                 ("/market","市場の日"), ("/freezer","冷凍庫見学")]
+        self.assertEqual(discovered_links(ROOT, links, library_focus=True),
+                         ["https://example.org/baby", "https://example.org/story"])
+        self.assertEqual(discovered_links(ROOT, links, market_focus=True),
+                         ["https://example.org/market", "https://example.org/freezer"])
+        self.assertIn("12月25日 9:30", evidence_lines("1月16日\nあかちゃんえほんタイム\n12月25日 9:30", library_focus=True))
+        self.assertIn("冷凍庫", evidence_lines("冷凍庫", market_focus=True))
+
+    def test_library_numeric_detail_links_only(self):
+        root = "https://www.library.sumida.tokyo.jp/infolist?1=&pid=3003"
+        links = [("/kidsinfocontents?1=&pid=5373", "ぎょうじよてい"),
+                 ("/kidsinfocontents?pid=12&session=abc", "おはなし会"),
+                 ("/search?pid=123", "図書館"), ("/info?pid=4", "読み聞かせ")]
+        self.assertEqual(discovered_links(root, links, library_focus=True),
+                         ["https://www.library.sumida.tokyo.jp/kidsinfocontents?1=&pid=5373",
+                          "https://www.library.sumida.tokyo.jp/info?pid=4"])
+        self.assertEqual(discovered_links(root, links), [])
+
+    def test_pdf_links_are_review_only(self):
+        links = [("/schedule.pdf", "年間予定表"), ("https://other.org/schedule.pdf", "別サイト")]
+        self.assertEqual(document_links(ROOT, links), ["https://example.org/schedule.pdf"])
+        self.assertEqual(discovered_links(ROOT, links, library_focus=True), [])
+        source = {**SOURCE, "library_focus": True}
+        records, checks = collect([source], {}, MockFetcher({ROOT:(CONTENT, links)}), AIExtractor(None,None), NOW)
+        self.assertEqual(records[ROOT]["document_links"], ["https://example.org/schedule.pdf"])
+        self.assertIn("PDF（目視確認が必要）", report(records, checks, AIExtractor(None,None)))
 
     def test_robots_denial(self):
         fetcher=Fetcher(pause=0)
