@@ -53,6 +53,9 @@ jobs:
                   if not entry.startswith(("100644 blob ", "100755 blob ")):
                       raise ValueError("Missing or non-regular asset: " + name)
                   (dest / name).write_bytes(git("show", sha + ":" + name))
+              feed = git("ls-tree", sha, "--", "feed.xml").decode()
+              if feed.startswith(("100644 blob ", "100755 blob ")):
+                  (dest / "feed.xml").write_bytes(git("show", sha + ":feed.xml"))
               html = dest / "index.html"
               text = html.read_text()
               for asset in ("style.css", "app.js"):
