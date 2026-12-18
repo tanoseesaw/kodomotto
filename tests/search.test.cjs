@@ -173,3 +173,19 @@ test('予約の時刻を料金より優先し、同時刻なら無料優先',()=
  const later={...free,booking:{...free.booking,openTime:'10:00'}};
  assert.deepEqual(bookingAnnouncements([paid,later],now).map(s=>s.id),['a','z']);
 });
+
+test('会場欄は体験名と別に施設名を表示し、実際の会場が優先する',()=>{
+ const {venueLabel}=require('../app.js');
+ assert.equal(venueLabel(byId('water-blizzard-2027')),'会場：東京都水の科学館（有明）');
+ assert.equal(venueLabel(byId('koto-bird-2027')),'会場：清澄庭園');
+ assert.match(venueLabel(byId('taito-baby-book-asakusabashi')),/浅草橋区民館 6階和室/);
+ assert.match(venueLabel(byId('taito-winter-film')),/生涯学習センター2階 ミレニアムホール/);
+ assert.equal(venueLabel({area:'台東区'}),'会場：未確認（台東区）');
+ const artificial={...byId('galax-cook-jan'),venue:'別の実会場'};
+ assert.ok(searchSpots([artificial],{query:'別の実会場',now}).length);
+ const code=require('node:fs').readFileSync(require('node:path').join(__dirname,'../app.js'),'utf8');
+ assert.match(code,/article\.append\(cardDetail\("pin",venueLabel\(s\),"facility-name"\)\)/);
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+ assert.equal((html.match(/class="facility-name"/g)||[]).length,7);
+ assert.match(html,/会場：マクドナルドの実施店舗（店舗未指定）/);
+});

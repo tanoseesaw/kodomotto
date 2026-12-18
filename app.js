@@ -61,7 +61,7 @@ const records=[
  {"id":"taito-baby-book-taito","facilityId":"taitosupport","name":"あかちゃんえほんタイム","category":"みる・きく","tags":"図書館 絵本 赤ちゃん 乳幼児 0歳 1歳 読み聞かせ わらべうた 手遊び","min":0,"max":1,"ageLabel":"台東区在住・開催日に生後6か月〜1歳6か月と保護者","dates":["2027-02-15"],"time":"午前中（約30分・時刻未発表）","booking":{"state":"scheduled","type":"advance","openDate":"2027-01-20","method":"電話または会場カウンター。年度予定表による日程、変更や定員は公式で再確認。"},"note":"子ども1人につき1回限り。絵本1冊のプレゼント。参加日時・申込条件の詳細は今後の募集告知を確認。","source":"https://www.city.taito.lg.jp/library/kodomo/event/teiki_event/aet.html","extraUrl":"https://www.city.taito.lg.jp/library/kodomo/event/teiki_event/aet.files/r8akachanehonsuke.pdf"},
  {"id":"taito-baby-book-kotobuki","facilityId":"kotobuki","name":"あかちゃんえほんタイム","category":"みる・きく","tags":"図書館 絵本 赤ちゃん 乳幼児 0歳 1歳 読み聞かせ わらべうた 手遊び","min":0,"max":1,"ageLabel":"台東区在住・開催日に生後6か月〜1歳6か月と保護者","dates":["2027-03-03"],"time":"午前中（約30分・時刻未発表）","booking":{"state":"scheduled","type":"advance","openDate":"2027-02-22","method":"電話または会場カウンター。年度予定表による日程、変更や定員は公式で再確認。"},"note":"子ども1人につき1回限り。絵本1冊のプレゼント。参加日時・申込条件の詳細は今後の募集告知を確認。","source":"https://www.city.taito.lg.jp/library/kodomo/event/teiki_event/aet.html","extraUrl":"https://www.city.taito.lg.jp/library/kodomo/event/teiki_event/aet.files/r8akachanehonsuke.pdf"},
  {"id":"taito-baby-salon","facilityId":"taitocentral","name":"あかちゃん絵本サロン","category":"みる・きく","tags":"図書館 絵本 読み聞かせ 赤ちゃん 手遊び","min":1,"max":2,"ageLabel":"1〜2歳と保護者（付添2名まで）","dates":["2027-01-27"],"time":"10:00〜（約40分）","booking":{"state":"unknown","type":"advance","openDate":"2026-12-14","endDate":"2027-01-13","method":"電子申請、先着12組。定員到達で早期締切。"},"source":"https://www.city.taito.lg.jp/library/kodomo/event/event1/akachanehonsaron0127.html"},
- {"id":"taito-winter-film","facilityId":"taitocentral","name":"冬休み映画会「それいけ！アンパンマン チャポンのヒーロー！」","category":"みる・きく","tags":"図書館 映画 無料","ageLabel":"小学生以下の子どもと保護者","dates":["2026-12-27"],"time":"10:30〜11:45／14:00〜15:15","adultLabel":"無料","childLabel":"無料","familyFree":true,"booking":{"state":"closed","type":"advance","openDate":"2026-11-19","openTime":"09:00","method":"各回200名、先着。掲示物で満員・キャンセル待ちなしを確認。"},"status":"closed","note":"主催者掲示物で満員を確認。通常一覧・予約告知には表示しない。","source":"https://www.city.taito.lg.jp/library/kodomo/event/event12/201710131150.html"},
+ {"id":"taito-winter-film","facilityId":"taitocentral","venue":"生涯学習センター2階 ミレニアムホール","area":"台東区","name":"冬休み映画会「それいけ！アンパンマン チャポンのヒーロー！」","category":"みる・きく","tags":"図書館 映画 無料","ageLabel":"小学生以下の子どもと保護者","dates":["2026-12-27"],"time":"10:30〜11:45／14:00〜15:15","adultLabel":"無料","childLabel":"無料","familyFree":true,"booking":{"state":"closed","type":"advance","openDate":"2026-11-19","openTime":"09:00","method":"各回200名、先着。掲示物で満員・キャンセル待ちなしを確認。"},"status":"closed","note":"主催者掲示物で満員を確認。通常一覧・予約告知には表示しない。","source":"https://www.city.taito.lg.jp/library/kodomo/event/event12/201710131150.html"},
  {"id":"yuinomori-baby-reading","facilityId":"yuinomori","name":"0〜1歳のためのおはなし会","category":"みる・きく","tags":"図書館 赤ちゃん 乳幼児 絵本 読み聞かせ","min":0,"max":1,"ageLabel":"0〜1歳","dates":["2026-12-23","2027-01-27"],"time":"10:30〜12:00","booking":{"state":"unknown","method":"各回の参加方法は公式確認。"},"source":"https://www.library.city.arakawa.tokyo.jp//eventview?1=&p=lib002&s=2&type=lib"}
 ];
 // Editorial only: official public institutions and major-company group's programmes
@@ -126,10 +126,16 @@ function matchesDate(spot,date){
 // Activity categories remain independent of overlapping interests.
 function matchesCategory(spot,selection){return !selection||spot.category===selection||(spot.topics||[]).includes(selection);}
 function matchesRegion(s,region){return !region||region==="all"||(s.prefecture||"東京都")===region;}
+// Keep the physical venue distinct from the organizer, broad area and eligibility.
+function venueLabel(s){
+ const venue=(s.venue||s.facility||"未確認").trim();
+ const location=(s.address||s.area||"").trim();
+ return "会場："+venue+(location&&!venue.includes(location)?"（"+location+"）":"");
+}
 function searchSpots(items,{query="",category="",region="",age=null,indoor=false,stroller=false,diaper=false,ready=false,date="",now=new Date()}={}){
  const today=tokyoDateKey(now);
  const tokens=query.normalize("NFKC").toLowerCase().trim().split(/\s+/u).filter(Boolean);
- return items.filter(s=>isVisible(s,now)&&matchesRegion(s,region)&&(!date||date>=today)&&matchesDate(s,date)&&matchesCategory(s,category)&&(age===null||(Number.isInteger(s.min)&&age>=s.min&&(s.max===undefined||age<=s.max)))&&(!indoor||s.indoor===true)&&(!stroller||s.stroller===true)&&(!diaper||s.diaper===true)&&(!ready||["none","open"].includes(bookingStatus(s,now).kind))&&tokens.every(t=>t==="無料"?s.familyFree===true:t==="雨の日"?s.indoor===true:[s.name,s.area,s.prefecture,s.address,s.facility,s.tags,s.category,...(s.topics||[])].join(" ").normalize("NFKC").toLowerCase().includes(t))).sort(compareEditorialPriority);
+ return items.filter(s=>isVisible(s,now)&&matchesRegion(s,region)&&(!date||date>=today)&&matchesDate(s,date)&&matchesCategory(s,category)&&(age===null||(Number.isInteger(s.min)&&age>=s.min&&(s.max===undefined||age<=s.max)))&&(!indoor||s.indoor===true)&&(!stroller||s.stroller===true)&&(!diaper||s.diaper===true)&&(!ready||["none","open"].includes(bookingStatus(s,now).kind))&&tokens.every(t=>t==="無料"?s.familyFree===true:t==="雨の日"?s.indoor===true:[s.name,s.area,s.prefecture,s.address,s.venue,s.facility,s.tags,s.category,...(s.topics||[])].join(" ").normalize("NFKC").toLowerCase().includes(t))).sort(compareEditorialPriority);
 }
 // Distinguish the date of earning a place from the event date.
 function bookingType(s){
@@ -236,7 +242,7 @@ function elephantBend(progress,poses){
  }
  return poses[poses.length-1][1];
 }
-if(typeof module!=="undefined") module.exports={meetsEditorialPolicy,affordabilityPriority,organizerPriority,compareEditorialPriority,searchSpots,spots,facilities,records,playHaptic,tokyoDateKey,dateChoices,matchesDate,isVisible,bookingStatus,bookingAnnouncements,bookingType,bookingActions,nextBookingAction,bookingDetails,matchesBookingFilter,jpDate,infoIcons,indoorIcon,matchesCategory,elephantOutline,elephantBend,matchesRegion,notebookKinds,notebookStars,cleanNotebookEntries,notebookSummary};
+if(typeof module!=="undefined") module.exports={venueLabel,meetsEditorialPolicy,affordabilityPriority,organizerPriority,compareEditorialPriority,searchSpots,spots,facilities,records,playHaptic,tokyoDateKey,dateChoices,matchesDate,isVisible,bookingStatus,bookingAnnouncements,bookingType,bookingActions,nextBookingAction,bookingDetails,matchesBookingFilter,jpDate,infoIcons,indoorIcon,matchesCategory,elephantOutline,elephantBend,matchesRegion,notebookKinds,notebookStars,cleanNotebookEntries,notebookSummary};
 if(typeof document!=="undefined"){
  const $=id=>document.getElementById(id);
  // A decorative mascot sleeps after 30 seconds without interaction.
@@ -457,10 +463,11 @@ if(typeof document!=="undefined"){
   const tagRow=document.createElement("div");tagRow.className="card-category-tags";
   tagRow.append(categoryPill(s.category),...(s.topics||[]).map(categoryPill));article.append(tagRow);
   const heading=document.createElement("h3");heading.textContent=s.name;article.append(heading);
+  article.append(cardDetail("pin",venueLabel(s),"facility-name"));
   article.append(bookingLine(s,now));
   const details=bookingDetails(s);
   if(details.length){const schedule=document.createElement("div");schedule.className="booking-schedule";details.forEach(value=>schedule.append(cardDetail("ticket",value,"booking-start")));article.append(schedule);}
-  article.append(cardDetail("pin",(s.address||s.area)+" / "+(s.ageLabel||"対象年齢未確認")));
+  article.append(line("対象："+(s.ageLabel||"年齢未確認")));
   article.append(cardDetail("calendar",(s.dates?"開催：":"日程：")+eventDates(s,now)));
   if(s.booking?.method)article.append(line(s.booking.method));
   article.append(cardDetail("adult","大人 "+(s.adultLabel||"未確認")),cardDetail("child","子ども "+(s.childLabel||"未確認")));

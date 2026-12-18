@@ -168,6 +168,13 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(discovered_links(ROOT, links), ["https://example.org/free","https://example.org/paid"])
         self.assertEqual(validate_candidates([{"title":"無料親子体験","fees":"無料"}], "有料親子体験 参加費500円"), [])
 
+    def test_venue_and_organizer_are_separate_evidence(self):
+        text = "冬休み映画会 主催：中央図書館 会場：ミレニアムホール 所在地：台東区"
+        self.assertEqual(validate_candidates([{"title":"冬休み映画会","organizer":"中央図書館",
+                          "venue":"ミレニアムホール","location":"台東区"}],text),
+                         [{"title":"冬休み映画会","organizer":"中央図書館",
+                           "venue":"ミレニアムホール","location":"台東区"}])
+
     def test_robots_denial(self):
         fetcher=Fetcher(pause=0)
         rules=RobotFileParser()
