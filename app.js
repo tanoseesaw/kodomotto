@@ -91,8 +91,8 @@ function playHaptic(kind="select", device=typeof navigator==="undefined"?null:na
 // not reproductions of certified JIS symbols. All share a 24-unit square.
 const infoIcons=Object.freeze({
  pin:'<path fill-rule="evenodd" d="M12 1.5a8.5 8.5 0 0 0-8.5 8.5c0 5 6 10.6 8.5 12.5 2.5-1.9 8.5-7.5 8.5-12.5A8.5 8.5 0 0 0 12 1.5Zm0 5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/>',
- adult:'<circle cx="12" cy="4.35" r="2.85"/><path d="M8.2 8.1h7.6c1.7 0 2.7 1.3 2.7 3v5.2h-2.1v-5.1h-1.1v11.3h-2.7v-7.2h-1.2v7.2H8.7V11.2H7.6v5.1H5.5v-5.2c0-1.7 1-3 2.7-3Z"/>',
- child:'<circle cx="12" cy="7.2" r="3.25"/><path d="M8.8 11.5h6.4a2.7 2.7 0 0 1 2.7 2.7v3.5h-2.5v-3.3h-.9v8.1h-2.2v-5.1h-.6v5.1H9.5v-8.1h-.9v3.3H6.1v-3.5a2.7 2.7 0 0 1 2.7-2.7Z"/>',
+ adult:'<circle cx="12" cy="3.9" r="2.65"/><path d="M9.3 7.2h5.4c2.3 0 3.9 1.8 4.7 4.1l1.2 4a1.35 1.35 0 0 1-2.6.75l-1.8-4.3v9.6a1.6 1.6 0 0 1-3.2 0v-6h-2v6a1.6 1.6 0 0 1-3.2 0v-9.6l-1.8 4.3a1.35 1.35 0 0 1-2.6-.75l1.2-4c.8-2.3 2.4-4.1 4.7-4.1Z"/>',
+ child:'<circle cx="12" cy="10.1" r="3"/><path d="M10.1 13.9h3.8c1.9 0 3.2 1.5 3.8 3.05l.7 2a1.15 1.15 0 0 1-2.2.67l-1.25-2.55v4.65a1.35 1.35 0 0 1-2.7 0v-2.65h-.5v2.65a1.35 1.35 0 0 1-2.7 0v-4.65L7.8 19.62a1.15 1.15 0 0 1-2.2-.67l.7-2c.6-1.55 1.9-3.05 3.8-3.05Z"/>',
  free:'<path fill-rule="evenodd" d="M2 2.5h10.1L22 12.4l-9.7 9.7L2 11.8V2.5Zm5.1 2.9a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5Z"/>',
  indoor:'<path fill-rule="evenodd" d="M1.5 10.8 12 2l10.5 8.8h-3v11.1h-15V10.8h-3ZM9 14v7.9h6V14H9Z"/>',
  outdoor:'<circle cx="18.5" cy="5.5" r="3.5"/><path d="M7.5 1.5 1.5 10h3L.5 16h5.7v4H1v2h22v-2H8.8v-4h5.7l-4-6h3L7.5 1.5Z"/>',
