@@ -45,3 +45,32 @@ test('象の胴体と鼻は単一閉じたパス、変形しても固定部分�
 test('象の鼻の補間はタップの開始と終端を滑らかに接続',()=>{const poses=[[0,0],[.28,1],[.64,-.8],[1,0]];assert.equal(elephantBend(0,poses),0);assert.equal(elephantBend(.28,poses),1);assert.ok(Math.abs(elephantBend(.64,poses)+.8)<1e-9);assert.ok(Math.abs(elephantBend(1,poses))<1e-9);});
 
 test('大人と子どものピクトグラムは頭部位置・比率で区別し、同じ足元に揃える',()=>{const a=infoIcons.adult,c=infoIcons.child;const circle=icon=>{const m=icon.match(/cy="([0-9.]+)" r="([0-9.]+)"/);return {y:Number(m[1]),r:Number(m[2])};};const adult=circle(a),child=circle(c);assert.ok(child.y-adult.y>=5);assert.ok(child.r>=adult.r);assert.notEqual(a,c);assert.ok((23-(child.y-child.r))/(23-(adult.y-adult.r))<.77);});
+
+test('東京と近郊を切り替え、県名や施設名で検索できる',()=>{
+ const tokyo=search({region:'東京都'});assert.ok(tokyo.every(s=>s.prefecture==='東京都'));
+ for(const [region,id] of [['埼玉県','railway-museum'],['神奈川県','keikyu-museum'],['千葉県','poppo-hill']]){
+  assert.ok(search({region,category:'のりもの'}).some(s=>s.id===id));assert.ok(search({region}).every(s=>s.prefecture===region));assert.ok(!tokyo.some(s=>s.id===id));
+ }
+ assert.equal(search({region:'all'}).length,search({}).length);
+ assert.ok(search({query:'埼玉県 鉄道博物館'}).some(s=>s.id==='railway-museum'));
+});
+test('警察・消防・郵便の施設は移転や展示内容を反映し、閉館予定を過ぎた施設は除外',()=>{
+ assert.match(byId('police-museum').address,/五反田/);
+ assert.ok(search({query:'消防車',category:'のりもの'}).some(s=>s.id==='fire-museum'));
+ assert.ok(search({query:'郵便局'}).some(s=>s.id==='postal-museum'));
+ assert.ok(!search({category:'のりもの'}).some(s=>s.id==='postal-museum'));
+ assert.equal(isVisible({...byId('denbus-museum'),checked:'2027-03-01'},new Date('2027-03-01T10:00:00+09:00')),false);
+ assert.equal(matchesDate({...byId('denbus-museum'),alwaysOpen:true},'2027-03-01'),false);
+});
+test('気分に合わせた提案は確認済み項目と理由を使い、地域・年齢・日付で絞れる',()=>{
+ const {moodReason,moodLabels}=require('../app.js');
+ for(const mood of Object.keys(moodLabels)){
+  const items=search({mood});assert.ok(items.length>0);assert.ok(items.every(s=>moodReason(s,mood)));
+ }
+ assert.ok(search({mood:'rain'}).every(s=>s.indoor===true));
+ assert.ok(search({mood:'solo'}).every(s=>s.stroller===true&&s.diaper===true));
+ assert.ok(!search({mood:'solo'}).some(s=>s.id==='keikyu-museum'));
+ assert.ok(search({region:'埼玉県',mood:'rain',category:'のりもの'}).some(s=>s.id==='railway-museum'));
+ assert.ok(search({mood:'active',age:1,date:'2027-01-26'}).some(s=>s.id==='galax-exercise-jan'));
+ assert.ok(!search({region:'東京都',mood:'rain'}).some(s=>s.id==='railway-museum'));
+});

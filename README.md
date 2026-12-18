@@ -1,6 +1,6 @@
 # こどもっと / KODOMOTTO
 
-親子で一緒に楽しむ体験検索サービス。東京からスタート。
+親子で一緒に楽しむ体験検索サービス。東京からスタート。交通・公共サービスの体験施設は埼玉・千葉・神奈川にも対応。
 
 ## プレビュー環境（GitHub Actions / Pages）
 初回のみ Settings → Pages → Build and deployment → Source を **GitHub Actions** に変更する。
@@ -15,7 +15,7 @@ Actions の「Publish site and PR previews」から手動実行も可能。公�
 ## テスト
 Node.js 18 以降: node --test tests/search.test.cjs
 
-検索は公式出典を確認した施設と体験（app.js の facilities / records）を対象とする。開催日と予約開始日を分け、未確認項目・確認期限を明示する。予約そのもの、空席のリアルタイム保証、AI検索は未実装。GitHub Pages は試作確認用とし、商用運営は別途ホスティングを検討する。
+検索は公式出典を確認した施設と体験（app.js の facilities / records）を対象とする。開催日と予約開始日を分け、未確認項目・確認期限を明示する。もにょもにょは状況に応じた根拠付きのルールベース提案を行う。予約そのもの、空席のリアルタイム保証、生成AIチャットは未実装。GitHub Pages は試作確認用とし、商用運営は別途ホスティングを検討する。
 
 
 ## 公式体験情報の巡回エージェント

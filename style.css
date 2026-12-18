@@ -320,3 +320,40 @@
 .category-reacting .train-body{animation:tap-train 720ms var(--ease) both}
 @keyframes tap-train{0%,100%{transform:translateX(0)}30%{transform:translateX(7px)}66%{transform:translateX(-3px)}}
 @media(prefers-reduced-motion:reduce){.category-reacting .train-body{animation:none!important;transform:none}}
+
+/* Utility search is independent from the mascot's situational guidance. */
+.discovery-toolbar{display:flex;align-items:center;gap:12px;margin:2px 0 14px;min-width:0}
+.discovery-toolbar .location{display:flex;align-items:center;gap:4px;font-size:clamp(15px,3.5vw,21px);font-weight:900;white-space:nowrap;flex:none}
+.discovery-toolbar .location-pin{width:20px;height:20px;flex:none}
+.discovery-toolbar .location-select-wrap{display:flex;align-items:center;gap:4px;min-height:44px}
+.discovery-toolbar .location-name{display:block}
+.discovery-toolbar .location-select-wrap select{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;cursor:pointer;font-size:16px}
+.discovery-toolbar .location-chevron{position:static;width:13px;height:13px;flex:none}
+.discovery-toolbar .location-select-wrap:focus-within{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.discovery-toolbar #search{flex:1;min-width:0;align-items:center;border:1.5px solid #d5d5d5;background:#f6f6f6;border-radius:24px;gap:0}
+.discovery-toolbar #query{border:0;background:transparent;padding:10px 12px 10px 0;min-height:44px;border-radius:0 24px 24px 0;font-size:16px}
+.discovery-toolbar .search-button{color:var(--ink);background:transparent;border:0;border-radius:24px 0 0 24px;padding:9px 8px 9px 12px;min-height:44px;min-width:42px;box-shadow:none}
+.discovery-toolbar .search-button:hover{background:transparent;color:var(--blue)}
+.discovery-toolbar #search:focus-within{border-color:var(--ink)}
+.mood-hero{padding:clamp(15px,3vw,30px)}
+.mood-hero .hero-body{display:flex;flex-direction:column;align-items:center;gap:12px;margin:0}
+.mood-hero .hero-faces{justify-content:center;width:100%}
+.mood-hero .hero-mascot{width:clamp(80px,14vw,106px)}
+.mood-hero .bubble{width:100%;border-radius:22px;padding:clamp(14px,2.9vw,25px);border:2px solid var(--ink)}
+.mood-hero .bubble::before{top:-11px;bottom:auto;left:calc(50% - 9px);border:0;border-top:2px solid var(--ink);border-left:2px solid var(--ink);background:white}
+.mood-title{font-size:clamp(23px,5.8vw,35px);margin:0 0 13px;font-weight:900;letter-spacing:-.055em;text-align:center}
+.mood-choices{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.mood-choice{padding:8px 13px;min-height:44px;border:1.5px solid #d4d4d4;border-radius:22px;background:#fff;color:var(--ink);font-size:clamp(13px,3.5vw,17px);font-weight:800;line-height:1.4;touch-action:manipulation}
+.mood-choice[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+.mood-suggestions{margin-top:16px}
+#mood-response{font-size:clamp(20px,4.5vw,26px);margin:0 0 10px;text-align:center}
+.mood-list{display:grid;gap:8px}
+.mood-result{text-align:left;background:white;border:0;border-radius:12px;padding:13px 32px 13px 14px;display:grid;gap:3px;position:relative;min-height:60px}
+.mood-result:after{content:"›";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:24px;font-weight:800}
+.mood-result strong{font-size:16px;line-height:1.4}
+.mood-result small{font-size:12px;line-height:1.5;color:#555;font-weight:500}
+.mood-all{display:block;margin:12px auto 0;border:0;background:transparent;color:var(--ink);font-weight:800;text-decoration:underline;min-height:44px}
+.card .suggestion-reason{padding:8px 10px;background:#fff4bc;border-radius:8px;font-weight:700}
+.experience-card{scroll-margin-top:16px}
+@media(min-width:750px){.discovery-toolbar{gap:20px}.mood-hero .hero-body{gap:15px}.mood-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:370px){.discovery-toolbar{gap:6px}.discovery-toolbar .location{font-size:14px}.discovery-toolbar .location-pin{width:17px;height:17px}.discovery-toolbar #query{padding-right:6px}.mood-choice{padding-inline:10px}}

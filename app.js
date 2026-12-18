@@ -12,8 +12,15 @@ const facilities={
  ariake:{area:"有明",facility:"有明ガーデン"},
  hikari:{area:"練馬・光が丘",facility:"光が丘区民センター",indoor:true},
  uenozoo:{area:"上野",facility:"上野動物園",indoor:false,stroller:true,diaper:true,accessUrl:"https://www.tokyo-zoo.net/ueno/visitor-info/infant-care/index.html"},
- subway:{area:"葛西",facility:"地下鉄博物館",indoor:true,stroller:true,diaper:true,accessUrl:"https://chikahaku.jp/about/faq.html"},
- tobumuseum:{area:"東向島",facility:"東武博物館",indoor:true,diaper:true,accessUrl:"https://www.tobu.co.jp/museum/recommend/forkids/"}
+ subway:{area:"葛西",address:"東京都江戸川区東葛西6-3-1",facility:"地下鉄博物館",indoor:true,stroller:true,diaper:true,accessUrl:"https://chikahaku.jp/about/faq.html"},
+ tobumuseum:{area:"東向島",facility:"東武博物館",indoor:true,diaper:true,accessUrl:"https://www.tobu.co.jp/museum/recommend/forkids/"},
+ teppaku:{area:"埼玉・大宮",prefecture:"埼玉県",address:"埼玉県さいたま市大宮区大成町3-47",facility:"鉄道博物館",indoor:true,stroller:true,strollerNote:"館内利用可・貸出あり（有料）",accessUrl:"https://www.railway-museum.jp/information/pdf/floor_guide.pdf"},
+ keikyu:{area:"神奈川・横浜",prefecture:"神奈川県",address:"神奈川県横浜市西区高島1-2-8",facility:"京急ミュージアム",indoor:true,diaperNote:"交換スペースあり（台の仕様は未確認）",accessUrl:"https://www.keikyu.co.jp/museum/"},
+ denbus:{area:"神奈川・宮崎台",prefecture:"神奈川県",address:"神奈川県川崎市宮前区宮崎2-10-12",facility:"電車とバスの博物館",indoor:true,stroller:false,strollerNote:"入口で預ける（館内利用不可）",accessUrl:"https://denbus.jp/qa.html"},
+ police:{area:"五反田",address:"東京都品川区西五反田7-22-17 TOCビル3階",facility:"ポリスミュージアム",indoor:true},
+ firemuseum:{area:"四谷三丁目",address:"東京都新宿区四谷3-10",facility:"消防博物館",indoor:true,diaper:true,accessUrl:"https://www.tfd.metro.tokyo.lg.jp/content/000083455.pdf"},
+ postal:{area:"押上",address:"東京都墨田区押上1-1-2 東京ソラマチ9階",facility:"郵政博物館",indoor:true},
+ poppo:{area:"千葉・いすみ",prefecture:"千葉県",address:"千葉県いすみ市作田1298",facility:"ポッポの丘",indoor:false}
 };
 const records=[
  {id:"kahaku-standing",facilityId:"kahaku",name:"国立科学博物館（常設展）",category:"みる・きく",tags:"恐竜 科学 博物館",min:0,ageLabel:"年齢制限なし",adultLabel:"630円",childLabel:"高校生以下無料",freeAge:"高校生以下",booking:{state:"unknown",method:"利用案内を確認"},source:"https://www.kahaku.go.jp/riyou/nyukan-annai/"},
@@ -30,9 +37,16 @@ const records=[
  {id:"hikarigaoka-police-2027",facilityId:"hikari",name:"110番の日 ミニミニ警察博物館",category:"みる・きく",tags:"警察 お仕事 制服 指紋 体験",ageLabel:"制服は身長100〜140cm",adultLabel:"無料",childLabel:"無料",familyFree:true,freeAge:"全員無料",dates:["2027-01-07"],time:"10:00〜12:00",booking:{state:"none",method:"事前予約不要（指紋採取は先着50人）"},note:"制服試着・ピーポくんとの撮影。パトカー・白バイの乗車告知は未確認。",source:"https://www.keishicho.metro.tokyo.lg.jp/about_mpd/shokai/ichiran/kankatsu/hikarigaoka/about_ps/110_mini.html"},
  {id:"ueno-zoo",facilityId:"uenozoo",name:"上野動物園",category:"みる・きく",topics:["どうぶつ"],tags:"動物園 動物 どうぶつ 生き物",min:0,ageLabel:"乳幼児も入園可",adultLabel:"600円",childLabel:"中学生200円（都内在住・在学は無料）",freeAge:"小学6年生まで無料",booking:{state:"none",method:"通常の入園券（個人）"},note:"主に屋外、一部屋内展示。",source:"https://www.tokyo-zoo.net/ueno/visitor-info/tickets/"},
  {id:"subway-museum",facilityId:"subway",name:"地下鉄博物館",category:"みる・きく",topics:["のりもの"],tags:"地下鉄 電車 鉄道 車両 博物館 運転シミュレーター",min:0,ageLabel:"乳児も入館可",adultLabel:"220円",childLabel:"4歳〜中学生100円",freeAge:"4歳未満無料",booking:{state:"unknown",method:"入館・体験の案内を公式確認"},source:"https://chikahaku.jp/about/"},
- {id:"tobu-museum",facilityId:"tobumuseum",name:"東武博物館",category:"みる・きく",topics:["のりもの"],tags:"鉄道 電車 バス SL 博物館 シミュレーター",min:0,ageLabel:"乳幼児も入館可",adultLabel:"200円",childLabel:"4歳〜中学生100円",freeAge:"4歳未満無料",booking:{state:"unknown",method:"入館・体験の案内を公式確認"},source:"https://www.tobu.co.jp/museum/guide/open/"}
+ {id:"tobu-museum",facilityId:"tobumuseum",name:"東武博物館",category:"みる・きく",topics:["のりもの"],tags:"鉄道 電車 バス SL 博物館 シミュレーター",min:0,ageLabel:"乳幼児も入館可",adultLabel:"200円",childLabel:"4歳〜中学生100円",freeAge:"4歳未満無料",booking:{state:"unknown",method:"入館・体験の案内を公式確認"},source:"https://www.tobu.co.jp/museum/guide/open/"},
+ {id:"railway-museum",facilityId:"teppaku",name:"鉄道博物館（てっぱく）",category:"みる・きく",topics:["のりもの"],tags:"鉄道 博物館 新幹線 電車 SL 車両 運転シミュレーター",min:0,ageLabel:"乳幼児も入館可",adultLabel:"当日1,600円／前売1,500円",childLabel:"小中高生 当日600円／前売500円・3歳〜未就学児 当日300円／前売200円",freeAge:"3歳未満無料",booking:{state:"none",method:"一般入館は当日券あり。体験ごとに参加条件・予約あり"},note:"10:00〜17:00／原則火曜・年末年始休館。2027年4月1日から成人料金改定予定。",source:"https://www.railway-museum.jp/",extraUrl:"https://www.railway-museum.jp/news/pdf/20261202_2.pdf"},
+ {id:"keikyu-museum",facilityId:"keikyu",name:"京急ミュージアム",category:"みる・きく",topics:["のりもの"],tags:"電車 鉄道 京急 バス 運転台 ジオラマ",min:0,ageLabel:"入館は乳幼児も可・体験ごとに条件あり",adultLabel:"入館無料",childLabel:"入館無料",freeAge:"全員無料（一部体験有料）",familyFree:true,booking:{state:"none",method:"入館予約不要。鉄道シミュレーション・マイ車両工場は別途事前予約"},note:"実物車両の展示、バス運転台、ジオラマ。10:00〜16:30／原則火曜・年末年始休館。",source:"https://www.keikyu.co.jp/museum/",extraUrl:"https://www.keikyu.co.jp/museum/assets/museum_information_01.pdf"},
+ {id:"denbus-museum",facilityId:"denbus",name:"電車とバスの博物館",category:"みる・きく",topics:["のりもの"],tags:"鉄道 電車 バス 東急 博物館 シミュレーター",min:0,ageLabel:"乳幼児も入館可",adultLabel:"200円（高校生以上）",childLabel:"3歳〜中学生100円",freeAge:"3歳未満無料",booking:{state:"none",method:"一般入館券はA棟正面で販売。体験は別途条件確認"},note:"2027年3月1日から休館予定。現在B棟は閉鎖中。10:00〜16:30／原則木曜休館。",expiresOn:"2027-02-28",source:"https://www.denbus.jp/info.html",extraUrl:"https://www.tokyu.co.jp/company/information/detail/62636.html"},
+ {id:"police-museum",facilityId:"police",name:"ポリスミュージアム（警察博物館）",category:"みる・きく",topics:["のりもの"],tags:"警察 博物館 警察車両 はたらくくるま 制服 おしごと",adultLabel:"無料",childLabel:"無料",freeAge:"全員無料",familyFree:true,booking:{state:"unknown",method:"入館条件は公式確認・混雑時入館制限あり"},note:"京橋から五反田へ移転済み。警察車両の展示あり。乗車・撮影・個別車種は要確認。9:30〜16:00、原則月曜・年末年始休館。",source:"https://www.keishicho.metro.tokyo.lg.jp/about_mpd/welcome/welcome/museum.html",extraUrl:"https://www.keishicho.metro.tokyo.lg.jp/about_mpd/welcome/welcome/museum_tour.html"},
+ {id:"fire-museum",facilityId:"firemuseum",name:"消防博物館",category:"みる・きく",topics:["のりもの"],tags:"消防車 消防 ヘリコプター はたらくくるま 防災 博物館 おしごと",adultLabel:"無料",childLabel:"無料",freeAge:"全員無料",familyFree:true,booking:{state:"unknown",method:"利用案内・体験の参加条件は公式確認"},note:"歴代消防車・ヘリコプター等の展示。乗車や記念撮影の可否は要確認。9:30〜17:00／原則月曜・年末年始休館。",source:"https://www.gotokyo.org/jp/spot/996/index.html",extraUrl:"https://www.tfd.metro.tokyo.lg.jp/content/000091039.pdf"},
+ {id:"postal-museum",facilityId:"postal",name:"郵政博物館",category:"みる・きく",tags:"郵便局 郵便 郵政 切手 手紙 ポスト 博物館 おしごと",adultLabel:"300円",childLabel:"小中高校生150円",booking:{state:"unknown",method:"入館・各体験案内は公式確認"},note:"郵便の歴史や切手、郵便のしくみを学ぶ施設。通常の郵便局業務見学ではありません。10:00〜17:30／不定休。",source:"https://www.postalmuseum.jp/guide/open.html",extraUrl:"https://www.japanpost.jp/group/facility/museum/index07/"},
+ {id:"poppo-hill",facilityId:"poppo",name:"ポッポの丘",category:"みる・きく",topics:["のりもの"],tags:"鉄道 電車 保存車両 はたらくくるま 屋外",min:0,ageLabel:"親子で見学可",adultLabel:"徒歩・自転車500円（中学生以上）",childLabel:"小学生以下無料（徒歩・自転車）",freeAge:"徒歩・自転車は小学生以下無料",booking:{state:"unknown",method:"個人見学の営業情報・イベントは公式確認"},note:"実物の保存鉄道車両を見学。車1台1,000円、バイク1台500円（乗員の入場料込み）。10:00〜16:00／原則火・水・木曜休園。",source:"https://www.popponooka.com/",extraUrl:"https://www.popponooka.com/f-q"}
 ];
-const spots=records.map(r=>({...facilities[r.facilityId],checked:"2026-12-18",status:"active",...r}));
+const spots=records.map(r=>({prefecture:"東京都",...facilities[r.facilityId],checked:"2026-12-18",status:"active",...r}));
 function tokyoDateKey(now=new Date()){
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);
  const value=type=>parts.find(p=>p.type===type).value;
@@ -67,15 +81,31 @@ function isVisible(spot,now=new Date()){
 }
 function matchesDate(spot,date){
  if(!date)return true;
+ if(spot.expiresOn&&date>spot.expiresOn)return false;
  if(Array.isArray(spot.dates))return spot.dates.includes(date);
  return spot.alwaysOpen===true;
 }
 // Activity categories remain independent of overlapping interests.
 function matchesCategory(spot,selection){return !selection||spot.category===selection||(spot.topics||[]).includes(selection);}
-function searchSpots(items,{query="",category="",age=null,indoor=false,stroller=false,diaper=false,ready=false,date="",now=new Date()}={}){
+// Situational suggestions are intentionally conservative. Only evidence-backed
+// conditions or editorial ideas with stated rationale are used; no crowd/availability promises.
+const moodLabels=Object.freeze({rain:"雨の日",solo:"ワンオペ",group:"複数人で集まる",active:"身体を動かす",relax:"ゆっくりできる"});
+const curatedMoodReasons={
+ group:{"ueno-park":"広い公園で待ち合わせや散歩の候補","railway-museum":"広い館内で鉄道好きの親子が一緒に展示を楽しめる候補","poppo-hill":"屋外の保存車両を一緒に見学する候補"},
+ active:{"ueno-park":"広い園内で散歩や外遊び","ueno-zoo":"動物を見ながら園内を歩く","galax-exercise-jan":"親子で体操（対象年齢・開催日あり）","poppo-hill":"屋外の保存車両を歩いて見学"},
+ relax:{"ueno-park":"園内でのんびり散歩","kasai-aquarium":"魚を眺める時間を楽しむ候補","postal-museum":"切手や郵便の展示を自分のペースで見る候補","tobu-museum":"鉄道展示を見て回る候補"}
+};
+function moodReason(s,mood){
+ if(!mood)return "";
+ if(mood==="rain")return s.indoor===true?"屋内と確認済み。雨でも展示・体験を楽しめる候補。":"";
+ if(mood==="solo")return s.stroller===true&&s.diaper===true?"ベビーカー可・オムツ交換台ありと確認済み。":"";
+ return curatedMoodReasons[mood]?.[s.id]||"";
+}
+function matchesRegion(s,region){return !region||region==="all"||(s.prefecture||"東京都")===region;}
+function searchSpots(items,{query="",category="",region="",mood="",age=null,indoor=false,stroller=false,diaper=false,ready=false,date="",now=new Date()}={}){
  const today=tokyoDateKey(now);
  const tokens=query.normalize("NFKC").toLowerCase().trim().split(/\s+/u).filter(Boolean);
- return items.filter(s=>isVisible(s,now)&&(!date||date>=today)&&matchesDate(s,date)&&matchesCategory(s,category)&&(age===null||(Number.isInteger(s.min)&&age>=s.min&&(s.max===undefined||age<=s.max)))&&(!indoor||s.indoor===true)&&(!stroller||s.stroller===true)&&(!diaper||s.diaper===true)&&(!ready||["none","open"].includes(bookingStatus(s,now).kind))&&tokens.every(t=>t==="無料"?s.familyFree===true:t==="雨の日"?s.indoor===true:[s.name,s.area,s.facility,s.tags,s.category,...(s.topics||[])].join(" ").normalize("NFKC").toLowerCase().includes(t)));
+ return items.filter(s=>isVisible(s,now)&&matchesRegion(s,region)&&(!mood||Boolean(moodReason(s,mood)))&&(!date||date>=today)&&matchesDate(s,date)&&matchesCategory(s,category)&&(age===null||(Number.isInteger(s.min)&&age>=s.min&&(s.max===undefined||age<=s.max)))&&(!indoor||s.indoor===true)&&(!stroller||s.stroller===true)&&(!diaper||s.diaper===true)&&(!ready||["none","open"].includes(bookingStatus(s,now).kind))&&tokens.every(t=>t==="無料"?s.familyFree===true:t==="雨の日"?s.indoor===true:[s.name,s.area,s.prefecture,s.address,s.facility,s.tags,s.category,...(s.topics||[])].join(" ").normalize("NFKC").toLowerCase().includes(t)));
 }
 function bookingAnnouncements(items,now=new Date()){
  return items.filter(s=>isVisible(s,now)&&s.booking?.openDate).sort((a,b)=>a.booking.openDate.localeCompare(b.booking.openDate)||a.id.localeCompare(b.id));
@@ -127,7 +157,7 @@ function elephantBend(progress,poses){
  }
  return poses[poses.length-1][1];
 }
-if(typeof module!=="undefined") module.exports={searchSpots,spots,facilities,records,playHaptic,tokyoDateKey,dateChoices,matchesDate,isVisible,bookingStatus,bookingAnnouncements,jpDate,infoIcons,indoorIcon,matchesCategory,elephantOutline,elephantBend};
+if(typeof module!=="undefined") module.exports={searchSpots,spots,facilities,records,playHaptic,tokyoDateKey,dateChoices,matchesDate,isVisible,bookingStatus,bookingAnnouncements,jpDate,infoIcons,indoorIcon,matchesCategory,elephantOutline,elephantBend,moodReason, matchesRegion, moodLabels};
 if(typeof document!=="undefined"){
  const $=id=>document.getElementById(id);
  // A decorative mascot sleeps after 30 seconds without interaction.
@@ -211,7 +241,9 @@ if(typeof document!=="undefined"){
  nav.addEventListener("click",e=>{if(e.target.closest("a")){nav.hidden=true;menu.setAttribute("aria-expanded","false");}});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!nav.hidden){nav.hidden=true;menu.setAttribute("aria-expanded","false");menu.focus();}});
  for(let i=0;i<=18;i++){const opt=document.createElement("option");opt.value=String(i);opt.textContent=i+"歳";$("age").append(opt);}
- let category="",selectedDate="";
+ let category="",selectedDate="",mood="";
+ const regionSelect=$("location-select");
+ const moodButtons=[...document.querySelectorAll("[data-mood]")];
  const modeTabs=[$("mode-category"),$("mode-date")];
  function setSearchMode(index,focus=false){
   modeTabs.forEach((tab,i)=>{
@@ -236,7 +268,8 @@ if(typeof document!=="undefined"){
   };
   if(category)add(category,()=>{category="";});
   if(selectedDate){const d=days.find(d=>d.key===selectedDate);if(d)add(d.month+"月"+d.day+"日",()=>{selectedDate="";});}
-  summary.hidden=!category&&!selectedDate;
+  if(mood)add(moodLabels[mood],()=>{mood="";});
+  summary.hidden=!category&&!selectedDate&&!mood;
  }
  const days=dateChoices();
  const dateStrip=$("date-scroll");
@@ -346,11 +379,11 @@ if(typeof document!=="undefined"){
   return future.length?future.map(jpDate).join("・")+(s.time?" "+s.time:""):(s.booking?.period||"営業日・開催日は公式確認");
  }
  function makeCard(s,now,bookingOnly=false){
-  const article=document.createElement("article");article.className="card experience-card";
+  const article=document.createElement("article");article.className="card experience-card";if(!bookingOnly)article.id="spot-"+s.id;
   const tagRow=document.createElement("div");tagRow.className="card-category-tags";
   tagRow.append(categoryPill(s.category),...(s.topics||[]).map(categoryPill));article.append(tagRow);
   const heading=document.createElement("h3");heading.textContent=s.name;article.append(heading);
-  article.append(cardDetail("pin",s.area+" / "+(s.ageLabel||"対象年齢未確認")),bookingLine(s,now));
+  article.append(cardDetail("pin",(s.address||s.area)+" / "+(s.ageLabel||"対象年齢未確認")),bookingLine(s,now));
   if(bookingStart(s))article.append(cardDetail("ticket",bookingStart(s),"booking-start"));
   article.append(cardDetail("calendar",(s.dates?"開催：":"日程：")+eventDates(s,now)));
   if(s.booking?.method)article.append(line(s.booking.method));
@@ -359,7 +392,8 @@ if(typeof document!=="undefined"){
     cardDetail("free","無料条件："+(s.freeAge||"未確認")),
     cardDetail(indoorIcon(s.indoor),s.indoor===true?"屋内":s.indoor===false?"屋外":"屋内外：未確認"),
     cardDetail("stroller","ベビーカー："+(s.strollerNote||(s.stroller===true?"可":s.stroller===false?"不可":"未確認"))),
-    cardDetail("diaper","オムツ交換台："+(s.diaper===true?"あり":s.diaper===false?"なし":"未確認")));
+    cardDetail("diaper","オムツ交換台："+(s.diaperNote||(s.diaper===true?"あり":s.diaper===false?"なし":"未確認"))));
+   if(mood&&moodReason(s,mood))article.append(line(moodReason(s,mood),"suggestion-reason"));
    if(s.note)article.append(line(s.note));
   }
   article.append(line("公式情報確認："+jpDate(s.checked),"experience-checked"),sourceLink(s.source,"公式情報・予約を確認"));
@@ -369,12 +403,28 @@ if(typeof document!=="undefined"){
  }
  function render(){
   const now=new Date(),age=$("age").value===""?null:Number($("age").value);
-  const filtered=searchSpots(spots,{query:$("query").value,category,age,date:selectedDate,indoor:$("indoor").checked,stroller:$("stroller").checked,diaper:$("diaper").checked,ready:$("ready").checked,now});
+  const filtered=searchSpots(spots,{query:$("query").value,category,region:regionSelect.value,mood,age,date:selectedDate,indoor:$("indoor").checked,stroller:$("stroller").checked,diaper:$("diaper").checked,ready:$("ready").checked,now});
   updateDateSelection();updateConditionSummary();
+  document.querySelector(".location-name").textContent=regionSelect.selectedOptions[0].textContent;
+  moodButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mood===mood)));
+  $("mood-suggestions").hidden=!mood;
+  $("mood-list").replaceChildren();
+  if(mood){
+   $("mood-response").textContent=filtered.length?"こんな体験はどう？":"今の条件では候補が見つからなかったよ。";
+   for(const spot of filtered.slice(0,3)){
+    const item=document.createElement("button");item.type="button";item.className="mood-result";
+    const heading=document.createElement("strong");heading.textContent=spot.name;
+    const why=document.createElement("small");why.textContent=spot.area+" ・ "+moodReason(spot,mood);
+    item.append(heading,why);
+    item.addEventListener("click",()=>{document.getElementById("spot-"+spot.id)?.scrollIntoView({behavior:"auto",block:"start"});});
+    $("mood-list").append(item);
+   }
+   $("mood-all").hidden=!filtered.length;
+  }
   categoryButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.category===category)));
   $("status").textContent=filtered.length+"件"+(filtered.length?"":"：条件を変えるか、公式情報を確認してね。");
   $("cards").replaceChildren(...filtered.map(s=>makeCard(s,now)));
-  const announcements=bookingAnnouncements(spots,now);
+  const announcements=bookingAnnouncements(spots.filter(s=>matchesRegion(s,regionSelect.value)),now);
   $("booking-cards").replaceChildren(...announcements.map(s=>makeCard(s,now,true)));
   if(!announcements.length)$("booking-cards").append(line("現在、確認期限内の予約開始情報はありません。"));
  }
@@ -387,8 +437,15 @@ if(typeof document!=="undefined"){
   document.querySelectorAll(".special-list").forEach(el=>el.prepend(line("確認期限を過ぎたため掲載を保留しています。")));
  }
  const jump=()=>{render();$("results").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});};
- $("search").addEventListener("submit",e=>{e.preventDefault();haptic("confirm");jump();});
- document.querySelectorAll("[data-query]").forEach(b=>b.addEventListener("click",()=>{haptic("select");$("query").value=b.dataset.query;jump();}));
+ $("search").addEventListener("submit",e=>{e.preventDefault();haptic("confirm");mood="";jump();});
+ regionSelect.addEventListener("change",render);
+ moodButtons.forEach(b=>b.addEventListener("click",()=>{
+  const next=mood===b.dataset.mood?"":b.dataset.mood;
+  haptic(next?"select":"deselect");mood=next;
+  if(next)$("query").value="";
+  render();
+ }));
+ $("mood-all").addEventListener("click",jump);
  // Replay a short, stronger icon gesture on every activation, including deselection.
  const tapMotionTimers=new WeakMap();
  function reactToCategoryTap(button){
@@ -440,6 +497,6 @@ if(typeof document!=="undefined"){
  document.addEventListener("pointercancel",endCategoryPointer,true);
  window.addEventListener("blur",()=>{heldPointers.clear();categoryButtons.forEach(b=>releaseCategoryPress(b,true));});
  ["age","indoor","stroller","diaper","ready"].forEach(id=>$(id).addEventListener("change",render));
- $("reset").addEventListener("click",()=>{haptic("deselect");category="";selectedDate="";dateStrip.scrollLeft=0;$("query").value="";$("age").value="";$("indoor").checked=false;$("stroller").checked=false;$("diaper").checked=false;$("ready").checked=false;render();});
+ $("reset").addEventListener("click",()=>{haptic("deselect");category="";selectedDate="";mood="";dateStrip.scrollLeft=0;$("query").value="";$("age").value="";$("indoor").checked=false;$("stroller").checked=false;$("diaper").checked=false;$("ready").checked=false;render();});
  render();
 }
