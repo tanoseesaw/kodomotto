@@ -32,6 +32,13 @@ class MockAI:
                                      "fees": "9999円"}], text)
 
 class CollectorTests(unittest.TestCase):
+    def test_ticket_and_lottery_evidence(self):
+        original = '科学体験\n整理券配布 10:00\n抽選結果は12月28日\n申込締切 12月20日'
+        self.assertIn('整理券配布 10:00', evidence_lines(original))
+        self.assertIn('抽選結果は12月28日', evidence_lines(original))
+        values = validate_candidates([{'title':'科学体験','ticket_distribution':'整理券配布 10:00','lottery_result':'抽選結果は12月28日','booking_end':'申込締切 12月20日'}], original)
+        self.assertEqual(values[0]['ticket_distribution'], '整理券配布 10:00')
+
     def test_parser_ignores_scripts_and_nav(self):
         text, links = parse_html('<html><head><title>head</title></head><nav>menu</nav>'
                                  '<main><h1>親子工作体験</h1><p>参加費：500円</p>'

@@ -76,3 +76,39 @@ test('大学祭の開催実績は通常の体験検索に混ぜない',()=>{
  const sources=require('../agent/sources.json');
  assert.equal(sources.filter(s=>s.id.startsWith('university-')).length,3);
 });
+
+test('予約機会を開催日から独立させ、次の受付が近い順に表示',()=>{
+ const {bookingActions,bookingAnnouncements,nextBookingAction}=require('../app.js');
+ const a=bookingAnnouncements(spots,now);
+ assert.equal(a[0].id,'galax-cook-jan');
+ assert.equal(nextBookingAction(byId('galax-cook-jan'),now).date,'2026-12-19');
+ assert.deepEqual(bookingActions(byId('water-blizzard-2027')).map(a=>a.start),['10:00','12:30']);
+ assert.deepEqual(bookingActions(byId('fire-dezome-2027')).map(a=>[a.start,a.end]),[['10:30','11:00'],['12:30','13:00']]);
+ assert.equal(a.at(-1).id,'compass-2027-01');
+});
+test('抽選締切・当日整理券・抽選の絞り込み、締切の経過',()=>{
+ const {bookingAnnouncements,bookingDetails,nextBookingAction,bookingStatus}=require('../app.js');
+ const lottery=bookingAnnouncements(spots,now,'lottery');
+ assert.ok(lottery.some(s=>s.id==='koto-bird-2027'));assert.ok(lottery.some(s=>s.id==='fire-dezome-2027'));
+ assert.ok(!lottery.some(s=>s.id==='water-blizzard-2027'));
+ assert.ok(bookingAnnouncements(spots,now,'onsite').some(s=>s.id==='water-blizzard-2027'));
+ assert.match(bookingDetails(byId('koto-bird-2027')).join(' '),/締切.*2026年12月20日.*時刻未確認/);
+ assert.equal(bookingStatus(byId('koto-bird-2027'),new Date('2026-12-21T00:00:00+09:00')).kind,'closed');
+ assert.equal(nextBookingAction(byId('fire-dezome-2027'),new Date('2027-01-06T11:01:00+09:00')).start,'12:30');
+ assert.equal(nextBookingAction(byId('fire-dezome-2027'),new Date('2027-01-06T13:01:00+09:00')),undefined);
+ assert.equal(nextBookingAction(byId('water-blizzard-2027'),new Date('2027-01-17T11:01:00+09:00')).start,'12:30'); // A future distribution takes priority; earlier ticket stock is unknown.
+});
+test('トップでは申込み情報を開催日検索より先に表示',()=>{
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+ assert.ok(html.indexOf('id="booking"')<html.indexOf('id="categories"'));
+ assert.ok(html.includes('当日整理券・受付'));
+});
+
+test('たいけん手帳は9分野、1・3・5回で星、5回以降も積算する',()=>{
+ const {notebookSummary,notebookStars,cleanNotebookEntries}=require('../app.js');
+ assert.deepEqual([0,1,2,3,4,5,8].map(notebookStars),[0,1,1,2,2,3,3]);
+ const entries=Array.from({length:6},(_,i)=>({id:String(i),kind:'科学',title:'実験',date:'2000-01-01'}));
+ const summary=notebookSummary(entries);
+ assert.equal(summary.length,9);assert.equal(summary[0].count,6);assert.equal(summary[0].stars,3);
+ assert.equal(summary[1].count,0);assert.equal(cleanNotebookEntries([...entries,entries[0],{id:'bad',kind:'科学',title:'未来',date:'2099-01-01'},{id:'bad2',kind:'未知',title:'無効',date:'2026-12-18'}],'2026-12-18').length,6);
+});

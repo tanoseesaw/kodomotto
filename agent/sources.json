@@ -293,5 +293,17 @@
     "name": "東京農工大学 農工祭（府中）",
     "url": "https://www.tuat.ac.jp/campuslife_career/campuslife/kagai/festival/agriculture_festival/",
     "max_links": 2
+  },
+  {
+    "id": "water-science-events",
+    "name": "東京都水の科学館 イベント",
+    "url": "https://www.mizunokagaku.jp/event/",
+    "max_links": 2
+  },
+  {
+    "id": "koto-bird-experience",
+    "name": "江東区 生きものたんけん隊",
+    "url": "https://www.city.koto.lg.jp/380291/ekokkuru/event/r8/1/270123_wakuwakukiyozumi.html",
+    "max_links": 0
   }
 ]
