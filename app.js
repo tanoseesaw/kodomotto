@@ -87,37 +87,11 @@ function matchesDate(spot,date){
 }
 // Activity categories remain independent of overlapping interests.
 function matchesCategory(spot,selection){return !selection||spot.category===selection||(spot.topics||[]).includes(selection);}
-// Situational suggestions are intentionally conservative. Only evidence-backed
-// conditions or editorial ideas with stated rationale are used; no crowd/availability promises.
-const moodLabels=Object.freeze({rain:"雨の日",event:"イベント",solo:"ワンオペ",group:"集まり",active:"遊び場",relax:"のんびり"});
-const curatedMoodReasons={
- group:{"ueno-park":"広い公園で待ち合わせや散歩の候補","railway-museum":"広い館内で鉄道好きの親子が一緒に展示を楽しめる候補","poppo-hill":"屋外の保存車両を一緒に見学する候補"},
- active:{"toy-museum":"木のおもちゃで遊べる屋内施設","compass-2027-01":"親子で科学にふれる遊び場（別途予約）","ueno-park":"広い園内で散歩や外遊び","ueno-zoo":"動物を見ながら園内を歩く","galax-exercise-jan":"親子で体操（対象年齢・開催日あり）","poppo-hill":"屋外の保存車両を歩いて見学"},
- relax:{"ueno-park":"園内でのんびり散歩","kasai-aquarium":"魚を眺める時間を楽しむ候補","postal-museum":"切手や郵便の展示を自分のペースで見る候補","tobu-museum":"鉄道展示を見て回る候補"}
-};
-function moodReason(s,mood){
- if(!mood)return "";
- if(mood==="event")return s.dates?.length?"開催日が公式に案内されたイベント。日程と参加条件を確認してね。":"";
- if(mood==="rain")return s.indoor===true?"屋内と確認済み。雨でも展示・体験を楽しめる候補。":"";
- if(mood==="solo")return s.stroller===true&&s.diaper===true?"ベビーカー可・オムツ交換台ありと確認済み。":"";
- return curatedMoodReasons[mood]?.[s.id]||"";
-}
 function matchesRegion(s,region){return !region||region==="all"||(s.prefecture||"東京都")===region;}
-function searchSpots(items,{query="",category="",region="",mood="",age=null,indoor=false,stroller=false,diaper=false,ready=false,date="",now=new Date()}={}){
+function searchSpots(items,{query="",category="",region="",age=null,indoor=false,stroller=false,diaper=false,ready=false,date="",now=new Date()}={}){
  const today=tokyoDateKey(now);
  const tokens=query.normalize("NFKC").toLowerCase().trim().split(/\s+/u).filter(Boolean);
- return items.filter(s=>isVisible(s,now)&&matchesRegion(s,region)&&(!mood||Boolean(moodReason(s,mood)))&&(!date||date>=today)&&matchesDate(s,date)&&matchesCategory(s,category)&&(age===null||(Number.isInteger(s.min)&&age>=s.min&&(s.max===undefined||age<=s.max)))&&(!indoor||s.indoor===true)&&(!stroller||s.stroller===true)&&(!diaper||s.diaper===true)&&(!ready||["none","open"].includes(bookingStatus(s,now).kind))&&tokens.every(t=>t==="無料"?s.familyFree===true:t==="雨の日"?s.indoor===true:[s.name,s.area,s.prefecture,s.address,s.facility,s.tags,s.category,...(s.topics||[])].join(" ").normalize("NFKC").toLowerCase().includes(t)));
-}
-// Mascot recommendations intentionally see only their own situational choice and region.
-function recommendSpots(items,{mood="",region="",now=new Date()}={}){
- if(!mood||!Object.prototype.hasOwnProperty.call(moodLabels,mood))return [];
- const result=searchSpots(items,{mood,region,now});
- if(mood==="event"){
-  const today=tokyoDateKey(now);
-  const nextDate=s=>(s.dates||[]).filter(d=>d>=today).sort()[0]||"9999-12-31";
-  return result.sort((a,b)=>nextDate(a).localeCompare(nextDate(b))||a.id.localeCompare(b.id));
- }
- return result;
+ return items.filter(s=>isVisible(s,now)&&matchesRegion(s,region)&&(!date||date>=today)&&matchesDate(s,date)&&matchesCategory(s,category)&&(age===null||(Number.isInteger(s.min)&&age>=s.min&&(s.max===undefined||age<=s.max)))&&(!indoor||s.indoor===true)&&(!stroller||s.stroller===true)&&(!diaper||s.diaper===true)&&(!ready||["none","open"].includes(bookingStatus(s,now).kind))&&tokens.every(t=>t==="無料"?s.familyFree===true:t==="雨の日"?s.indoor===true:[s.name,s.area,s.prefecture,s.address,s.facility,s.tags,s.category,...(s.topics||[])].join(" ").normalize("NFKC").toLowerCase().includes(t)));
 }
 function bookingAnnouncements(items,now=new Date()){
  return items.filter(s=>isVisible(s,now)&&s.booking?.openDate).sort((a,b)=>a.booking.openDate.localeCompare(b.booking.openDate)||a.id.localeCompare(b.id));
@@ -169,7 +143,7 @@ function elephantBend(progress,poses){
  }
  return poses[poses.length-1][1];
 }
-if(typeof module!=="undefined") module.exports={searchSpots,spots,facilities,records,playHaptic,tokyoDateKey,dateChoices,matchesDate,isVisible,bookingStatus,bookingAnnouncements,jpDate,infoIcons,indoorIcon,matchesCategory,elephantOutline,elephantBend,moodReason, matchesRegion, moodLabels, recommendSpots};
+if(typeof module!=="undefined") module.exports={searchSpots,spots,facilities,records,playHaptic,tokyoDateKey,dateChoices,matchesDate,isVisible,bookingStatus,bookingAnnouncements,jpDate,infoIcons,indoorIcon,matchesCategory,elephantOutline,elephantBend,matchesRegion};
 if(typeof document!=="undefined"){
  const $=id=>document.getElementById(id);
  // A decorative mascot sleeps after 30 seconds without interaction.
@@ -253,9 +227,8 @@ if(typeof document!=="undefined"){
  nav.addEventListener("click",e=>{if(e.target.closest("a")){nav.hidden=true;menu.setAttribute("aria-expanded","false");}});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!nav.hidden){nav.hidden=true;menu.setAttribute("aria-expanded","false");menu.focus();}});
  for(let i=0;i<=18;i++){const opt=document.createElement("option");opt.value=String(i);opt.textContent=i+"歳";$("age").append(opt);}
- let category="",selectedDate="",mood="",moodExpanded=false,selectedMoodSpot="";
+ let category="",selectedDate="";
  const regionSelect=$("location-select");
- const moodButtons=[...document.querySelectorAll("[data-mood]")];
  const modeTabs=[$("mode-category"),$("mode-date")];
  function setSearchMode(index,focus=false){
   modeTabs.forEach((tab,i)=>{
@@ -389,8 +362,8 @@ if(typeof document!=="undefined"){
   const future=(s.dates||[]).filter(d=>d>=tokyoDateKey(now));
   return future.length?future.map(jpDate).join("・")+(s.time?" "+s.time:""):(s.booking?.period||"営業日・開催日は公式確認");
  }
- function makeCard(s,now,bookingOnly=false,suggestionMood=""){
-  const article=document.createElement("article");article.className="card experience-card";if(!bookingOnly)article.id=(suggestionMood?"recommend-":"spot-")+s.id;
+ function makeCard(s,now,bookingOnly=false){
+  const article=document.createElement("article");article.className="card experience-card";if(!bookingOnly)article.id="spot-"+s.id;
   const tagRow=document.createElement("div");tagRow.className="card-category-tags";
   tagRow.append(categoryPill(s.category),...(s.topics||[]).map(categoryPill));article.append(tagRow);
   const heading=document.createElement("h3");heading.textContent=s.name;article.append(heading);
@@ -404,7 +377,6 @@ if(typeof document!=="undefined"){
     cardDetail(indoorIcon(s.indoor),s.indoor===true?"屋内":s.indoor===false?"屋外":"屋内外：未確認"),
     cardDetail("stroller","ベビーカー："+(s.strollerNote||(s.stroller===true?"可":s.stroller===false?"不可":"未確認"))),
     cardDetail("diaper","オムツ交換台："+(s.diaperNote||(s.diaper===true?"あり":s.diaper===false?"なし":"未確認"))));
-   if(suggestionMood&&moodReason(s,suggestionMood))article.append(line(moodReason(s,suggestionMood),"suggestion-reason"));
    if(s.note)article.append(line(s.note));
   }
   article.append(line("公式情報確認："+jpDate(s.checked),"experience-checked"),sourceLink(s.source,"公式情報・予約を確認"));
@@ -424,39 +396,6 @@ if(typeof document!=="undefined"){
   $("booking-cards").replaceChildren(...announcements.map(s=>makeCard(s,now,true)));
   if(!announcements.length)$("booking-cards").append(line("現在、確認期限内の予約開始情報はありません。"));
  }
- function renderMood(){
-  const now=new Date(),suggestions=recommendSpots(spots,{mood,region:regionSelect.value,now});
-  moodButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mood===mood)));
-  $("mood-suggestions").hidden=!mood;
-  $("mood-list").replaceChildren();
-  $("mood-detail-card").replaceChildren();
-  $("mood-detail").hidden=true;
-  if(!mood)return;
-  $("mood-response").textContent=suggestions.length?"こんな体験はどう？":"この地域では、まだ候補が見つからなかったよ。";
-  const shown=moodExpanded?suggestions:suggestions.slice(0,3);
-  if(!shown.some(s=>s.id===selectedMoodSpot))selectedMoodSpot="";
-  for(const spot of shown){
-   const item=document.createElement("button");item.type="button";item.className="mood-result";
-   item.setAttribute("aria-expanded",String(selectedMoodSpot===spot.id));item.setAttribute("aria-controls","mood-detail");
-   const heading=document.createElement("strong");heading.textContent=spot.name;
-   const why=document.createElement("small");why.textContent=spot.area+" ・ "+moodReason(spot,mood);
-   item.append(heading,why);
-   item.addEventListener("click",()=>{
-    selectedMoodSpot=selectedMoodSpot===spot.id?"":spot.id;
-    renderMood();
-    if(selectedMoodSpot)$("mood-detail").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
-   });
-   $("mood-list").append(item);
-  }
-  $("mood-all").hidden=suggestions.length<=3;
-  $("mood-all").textContent=moodExpanded?"候補を3件に戻す":"候補をすべて見る（"+suggestions.length+"件）";
-  $("mood-all").setAttribute("aria-expanded",String(moodExpanded));
-  const selected=shown.find(s=>s.id===selectedMoodSpot);
-  if(selected){
-   $("mood-detail").hidden=false;
-   $("mood-detail-card").append(makeCard(selected,now,false,mood));
-  }
- }
  // The feed is only offered if deployed (older PR preview workflows omit it).
  fetch("feed.xml",{method:"HEAD"}).then(r=>{if(r.ok&&/xml/i.test(r.headers.get("content-type")||""))$("rss-link").hidden=false;}).catch(()=>{});
  // Static special programmes have a separately verified date; don't keep showing stale entries.
@@ -467,14 +406,7 @@ if(typeof document!=="undefined"){
  }
  const jump=()=>{render();$("results").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});};
  $("search").addEventListener("submit",e=>{e.preventDefault();haptic("confirm");jump();});
- regionSelect.addEventListener("change",()=>{moodExpanded=false;selectedMoodSpot="";render();renderMood();});
- moodButtons.forEach(b=>b.addEventListener("click",()=>{
-  const next=mood===b.dataset.mood?"":b.dataset.mood;
-  haptic(next?"select":"deselect");mood=next;moodExpanded=false;selectedMoodSpot="";
-  renderMood();
- }));
- $("mood-all").addEventListener("click",()=>{haptic("select");moodExpanded=!moodExpanded;renderMood();});
- $("mood-detail-close").addEventListener("click",()=>{selectedMoodSpot="";renderMood();$("mood-list").scrollIntoView({block:"nearest"});});
+ regionSelect.addEventListener("change",render);
  // Replay a short, stronger icon gesture on every activation, including deselection.
  const tapMotionTimers=new WeakMap();
  function reactToCategoryTap(button){
@@ -527,5 +459,5 @@ if(typeof document!=="undefined"){
  window.addEventListener("blur",()=>{heldPointers.clear();categoryButtons.forEach(b=>releaseCategoryPress(b,true));});
  ["age","indoor","stroller","diaper","ready"].forEach(id=>$(id).addEventListener("change",render));
  $("reset").addEventListener("click",()=>{haptic("deselect");category="";selectedDate="";dateStrip.scrollLeft=0;$("query").value="";$("age").value="";$("indoor").checked=false;$("stroller").checked=false;$("diaper").checked=false;$("ready").checked=false;render();});
- render();renderMood();
+ render();
 }

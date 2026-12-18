@@ -336,42 +336,19 @@
 .discovery-toolbar .search-button:hover{background:transparent;color:var(--blue)}
 /* Keep the search field visually unchanged when typing; the caret indicates focus. */
 .discovery-toolbar #query:focus,.discovery-toolbar #query:focus-visible{outline:none;box-shadow:none;caret-color:var(--ink);-webkit-tap-highlight-color:transparent}
-/* A small constellation of illustrated choices is a distinct, playful
-   interface rather than a second set of search-category tiles. */
-.mood-hero{padding:clamp(15px,3vw,28px)}
-.mood-title{font-size:clamp(22px,5.6vw,31px);margin:0 0 10px;font-weight:900;letter-spacing:-.055em;text-align:center}
-.mood-hero .hero-body.mood-orbit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,auto);align-items:center;justify-items:center;gap:4px 6px;max-width:470px;margin:0 auto}
-.mood-orbit .hero-faces{grid-column:2;grid-row:2;justify-content:center;width:100%;z-index:1}
-.mood-orbit .hero-mascot{width:clamp(86px,26vw,126px);max-width:100%;height:auto}
-.mood-choice{appearance:none;-webkit-appearance:none;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:1px;min-width:0;width:100%;padding:0 0 4px;background:transparent;color:var(--ink);border:0;border-radius:20px;font-size:clamp(12px,3.7vw,17px);font-weight:900;line-height:1.4;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.mood-choice[data-mood="rain"]{grid-column:1;grid-row:1;transform:translateX(16%)}
-.mood-choice[data-mood="event"]{grid-column:3;grid-row:1;transform:translateX(-16%)}
-.mood-choice[data-mood="active"]{grid-column:1;grid-row:2}
-.mood-choice[data-mood="group"]{grid-column:3;grid-row:2}
-.mood-choice[data-mood="relax"]{grid-column:1;grid-row:3;transform:translateX(16%)}
-.mood-choice[data-mood="solo"]{grid-column:3;grid-row:3;transform:translateX(-16%)}
-.mood-illustration{position:relative;display:grid;place-items:center;width:clamp(64px,19vw,94px);aspect-ratio:1.12;background:white;border-radius:42% 54% 45% 48% / 49% 42% 55% 47%;border:2px solid transparent;transition:transform .16s var(--ease),background-color .16s,border-color .16s}
-.mood-choice:nth-of-type(2n) .mood-illustration{border-radius:51% 42% 53% 42% / 43% 53% 43% 51%}
-.mood-illustration svg{width:64%;height:auto;max-height:84%;overflow:visible}
-.mood-label{white-space:nowrap;min-width:0}
-.mood-choice[aria-pressed=true] .mood-illustration{border-color:var(--ink);background:#fff8cd}
-.mood-choice[aria-pressed=true] .mood-label{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
-.mood-choice:active .mood-illustration{transform:scale(.94)}
-.mood-choice:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-@media(prefers-reduced-motion:reduce){.mood-choice:active .mood-illustration{transform:none}}
-.mood-suggestions{margin-top:16px}
-#mood-response{font-size:clamp(20px,4.5vw,26px);margin:0 0 10px;text-align:center}
-.mood-list{display:grid;gap:8px}
-.mood-result{text-align:left;background:white;border:0;border-radius:12px;padding:13px 32px 13px 14px;display:grid;gap:3px;position:relative;min-height:60px}
-.mood-result:after{content:"›";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:24px;font-weight:800}
-.mood-result[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--ink)}
-.mood-detail{margin-top:12px;background:white;border-radius:14px;padding:12px}
-.mood-detail-close{display:block;margin:0 0 8px auto;min-height:36px;border:0;background:transparent;text-decoration:underline;font-weight:800}
-.mood-detail .experience-card{border:0;padding:0;box-shadow:none}
-.mood-result strong{font-size:16px;line-height:1.4}
-.mood-result small{font-size:12px;line-height:1.5;color:#555;font-weight:500}
-.mood-all{display:block;margin:12px auto 0;border:0;background:transparent;color:var(--ink);font-weight:800;text-decoration:underline;min-height:44px}
-.card .suggestion-reason{padding:8px 10px;background:#fff4bc;border-radius:8px;font-weight:700}
+
+/* Keep the existing mascot's gestures and sleep behavior, without suggestions. */
+.mission-hero{display:grid;justify-items:center;align-content:center;gap:10px;padding:clamp(16px,4vw,32px)}
+.mission-hero .hero-faces{justify-content:center}
+.mission-hero .hero-mascot{width:clamp(94px,26vw,128px)}
+.mission-hero h1{margin:0;font-size:clamp(20px,5.8vw,32px);font-weight:900;line-height:1.4;letter-spacing:-.04em;text-align:center}
 .experience-card{scroll-margin-top:16px}
-@media(min-width:750px){.discovery-toolbar{gap:20px}.mood-hero .hero-body.mood-orbit{gap:5px 10px}.mood-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:370px){.discovery-toolbar{gap:6px}.discovery-toolbar .location{font-size:14px}.discovery-toolbar .location-pin{width:17px;height:17px}.discovery-toolbar #query{padding-right:6px}.mood-choice{padding-inline:0}}
+@media(min-width:750px){.discovery-toolbar{gap:20px}}
+@media(max-width:370px){.discovery-toolbar{gap:6px}.discovery-toolbar .location{font-size:14px}.discovery-toolbar .location-pin{width:17px;height:17px}.discovery-toolbar #query{padding-right:6px}}
+.festival-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.festival-card{min-width:0;border:1.5px solid #dedede;border-radius:14px;padding:14px;background:white}
+.festival-card h3{font-size:17px;line-height:1.4;margin:3px 0 8px}
+.festival-card p{font-size:13px;margin:5px 0;line-height:1.5}
+.festival-area,.festival-past{color:#555}
+.festival-status{font-weight:700}
+.festival-past-link{display:block;margin-top:8px;font-size:12px;color:var(--ink);text-decoration:underline}

@@ -62,35 +62,17 @@ test('警察・消防・郵便の施設は移転や展示内容を反映し、�
  assert.equal(isVisible({...byId('denbus-museum'),checked:'2027-03-01'},new Date('2027-03-01T10:00:00+09:00')),false);
  assert.equal(matchesDate({...byId('denbus-museum'),alwaysOpen:true},'2027-03-01'),false);
 });
-test('気分に合わせた提案は確認済み項目と理由を使い、地域・年齢・日付で絞れる',()=>{
- const {moodReason,moodLabels}=require('../app.js');
- for(const mood of Object.keys(moodLabels)){
-  const items=search({mood});assert.ok(items.length>0);assert.ok(items.every(s=>moodReason(s,mood)));
- }
- assert.ok(search({mood:'rain'}).every(s=>s.indoor===true));
- assert.ok(search({mood:'solo'}).every(s=>s.stroller===true&&s.diaper===true));
- assert.ok(!search({mood:'solo'}).some(s=>s.id==='keikyu-museum'));
- assert.ok(search({region:'埼玉県',mood:'rain',category:'のりもの'}).some(s=>s.id==='railway-museum'));
- assert.ok(search({mood:'active',age:1,date:'2027-01-26'}).some(s=>s.id==='galax-exercise-jan'));
- assert.ok(!search({region:'東京都',mood:'rain'}).some(s=>s.id==='railway-museum'));
-});
-
-test('もにょもにょのおすすめは下の検索条件から独立し、地域のみ共有する',()=>{
+test('状況別おすすめを撤回しても検索と地域は独立して動作する',()=>{
  const {recommendSpots}=require('../app.js');
- const opts={mood:'rain',region:'東京都',now};
- const original=recommendSpots(spots,opts);
- assert.ok(original.length>0);
- assert.deepEqual(recommendSpots(spots,{...opts,query:'存在しない検索語',category:'あじわう',age:99,date:'2099-01-01',ready:true}),original);
- assert.ok(original.every(s=>s.prefecture==='東京都'&&s.indoor===true));
- assert.deepEqual(recommendSpots(spots,{region:'東京都',now}),[]);
- assert.deepEqual(recommendSpots(spots,{mood:'unknown',region:'東京都',now}),[]);
- assert.ok(recommendSpots(spots,{mood:'rain',region:'埼玉県',now}).some(s=>s.id==='railway-museum'));
+ assert.equal(recommendSpots,undefined);
+ assert.ok(search({query:'雨の日',region:'東京都'}).every(s=>s.indoor===true&&s.prefecture==='東京都'));
 });
-test('イベント提案は確認済みの未来の開催日を持つイベントだけを日付順に出す',()=>{
- const {recommendSpots}=require('../app.js');
- const events=recommendSpots(spots,{mood:'event',region:'all',now});
- assert.ok(events.length>0);assert.ok(events.every(s=>s.dates?.some(d=>d>='2026-12-18')));
- const next=s=>s.dates.filter(d=>d>='2026-12-18').sort()[0];
- assert.deepEqual(events.map(next),events.map(next).sort());
- assert.ok(!events.some(s=>s.id==='railway-museum'));
+test('大学祭の開催実績は通常の体験検索に混ぜない',()=>{
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+ for(const name of ['東京藝術大学 藝祭','電気通信大学 調布祭','東京農工大学 農工祭（府中）'])assert.ok(html.includes(name));
+ assert.ok(html.includes('開催実績（終了）'));assert.ok(html.includes('次回日程・料金・対象年齢・予約：未確認'));
+ assert.ok(!html.includes('data-mood='));
+ assert.equal(search({query:'大学祭'}).length,0);
+ const sources=require('../agent/sources.json');
+ assert.equal(sources.filter(s=>s.id.startsWith('university-')).length,3);
 });
